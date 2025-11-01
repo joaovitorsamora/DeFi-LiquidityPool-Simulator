@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Pools DeFi</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f1f5f9;
+      --accent: #22d3ee;
+      --accent-hover: #0ea5e9;
+      --radius: 12px;
+      --transition: all 0.2s ease;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+    }
+
+    h1 {
+      text-align: center;
+      margin: 24px 0;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 24px;
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    input[type="number"],
+    input[type="text"] {
+      padding: 8px;
+      border: none;
+      border-radius: var(--radius);
+      outline: none;
+      background: #334155;
+      color: var(--text);
+      width: 160px;
+      transition: var(--transition);
+    }
+
+    input:focus {
+      background: #475569;
+    }
+
+    button {
+      background: var(--accent);
+      border: none;
+      color: #0f172a;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .pool-list {
+      margin-top: 20px;
+      background: #1e293b;
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+
+    .pool-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .pool-item span {
+      font-weight: 500;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 24px;
+      background: #1e293b;
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #334155;
+      text-align: center;
+    }
+
+    th {
+      background: #0f172a;
+      font-weight: 600;
+    }
+
+    tr:hover {
+      background: #334155;
+    }
+
+    .config {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 14px;
+      opacity: 0.8;
+    }
+
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .results {
+      margin-top: 32px;
+    }
+
+    canvas {
+      margin-top: 20px;
+      background: #0f172a;
+      border-radius: var(--radius);
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>💰 Simulador de Pools DeFi</h1>
+  <div class="container">
+    <div class="inputs">
+      <input id="nome" type="text" placeholder="Nome da Pool" />
+      <input id="apr" type="number" step="0.0001" placeholder="APR anual (ex: 1.5)" />
+      <input id="volume" type="number" placeholder="Volume 30d (opcional)" />
+      <input id="tvl" type="number" placeholder="TVL (opcional)" />
+      <button id="addPool">Adicionar Pool</button>
+    </div>
+
+    <div class="config">
+      <div>
+        <label>Meses: </label>
+        <input id="meses" type="number" value="12" min="1" max="60" style="width: 70px;" />
+        <label style="margin-left:10px;">Aporte mensal (BRL): </label>
+        <input id="aporte" type="number" value="2000" style="width: 100px;" />
+        <label style="margin-left:10px;">Cotação USD: </label>
+        <input id="cotacao" type="number" step="0.01" value="5.44" style="width: 80px;" />
+      </div>
+      <div class="toggle">
+        <label for="considerar">Considerar Volume e TVL</label>
+        <input type="checkbox" id="considerar" checked />
+      </div>
+    </div>
+
+    <div class="pool-list" id="poolList"></div>
+    <button id="simular">Simular</button>
+    <div class="results" id="results"></div>
+  </div>
+
+  <script>
+    const pools = [];
+    const poolList = document.getElementById("poolList");
+    const results = document.getElementById("results");
+
+    const normalizar = (v, min, max) => (max - min ? (v - min) / (max - min) : 0);
+
+    document.getElementById("addPool").addEventListener("click", () => {
+      const nome = document.getElementById("nome").value.trim();
+      const apr = parseFloat(document.getElementById("apr").value);
+      const volume30d = parseFloat(document.getElementById("volume").value) || null;
+      const tvl = parseFloat(document.getElementById("tvl").value) || null;
+
+      if (!nome || isNaN(apr)) {
+        alert("Informe pelo menos o nome e o APR da pool!");
+        return;
+      }
+
+      pools.push({ nome, apr, volume30d, tvl });
+      atualizarLista();
+      document.getElementById("nome").value = "";
+      document.getElementById("apr").value = "";
+      document.getElementById("volume").value = "";
+      document.getElementById("tvl").value = "";
+    });
+
+    function atualizarLista() {
+      poolList.innerHTML = "";
+      pools.forEach((p, i) => {
+        const div = document.createElement("div");
+        div.className = "pool-item";
+        div.innerHTML = `
+          <span>${p.nome} — APR: ${(p.apr * 100).toFixed(2)}% ${p.volume30d ? `| Vol: ${p.volume30d}` : ""} ${p.tvl ? `| TVL: ${p.tvl}` : ""}</span>
+          <button onclick="removerPool(${i})">Remover</button>`;
+        poolList.appendChild(div);
+      });
+    }
+
+    window.removerPool = (i) => {
+      pools.splice(i, 1);
+      atualizarLista();
+    };
+
+    document.getElementById("simular").addEventListener("click", () => {
+      if (pools.length === 0) return alert("Adicione ao menos uma pool!");
+
+      const meses = parseInt(document.getElementById("meses").value);
+      const aporteMensalBRL = parseFloat(document.getElementById("aporte").value);
+      const cotacaoUSD = parseFloat(document.getElementById("cotacao").value);
+      const considerar = document.getElementById("considerar").checked;
+      const diasPorMes = 30;
+      const pesoVolume = 0.2;
+      const pesoTVL = 0.1;
+
+      const volumes = pools.map(p => p.volume30d || 0);
+      const tvls = pools.map(p => p.tvl || 0);
+      const minVol = Math.min(...volumes);
+      const maxVol = Math.max(...volumes);
+      const minTVL = Math.min(...tvls);
+      const maxTVL = Math.max(...tvls);
+
+      results.innerHTML = "";
+
+      pools.forEach(pool => {
+        const aporteUSD = aporteMensalBRL / cotacaoUSD;
+        let apr = pool.apr;
+
+        if (considerar && (pool.volume30d || pool.tvl)) {
+          const volNorm = normalizar(pool.volume30d || 0, minVol, maxVol);
+          const tvlNorm = normalizar(pool.tvl || 0, minTVL, maxTVL);
+          apr *= 1 + (volNorm * pesoVolume) + (tvlNorm * pesoTVL);
+        }
+
+        const taxaDiaria = apr / 365;
+        let saldoUSD = 0;
+        let mesesLabels = [];
+        let saldoUSDs = [];
+        let saldoBRLs = [];
+
+        let tabela = `
+          <h3>${pool.nome} — APR ${(pool.apr * 100).toFixed(2)}% → Ajustado ${(apr * 100).toFixed(2)}%</h3>
+          <table>
+            <thead>
+              <tr><th>Mês</th><th>Aporte (USD)</th><th>Juros (USD)</th><th>Juros (BRL)</th><th>Saldo (USD)</th><th>Saldo (BRL)</th></tr>
+            </thead><tbody>
+        `;
+
+        for (let mes = 1; mes <= meses; mes++) {
+          saldoUSD += aporteUSD;
+          const fatorMes = Math.pow(1 + taxaDiaria, diasPorMes);
+          const saldoAposJuros = saldoUSD * fatorMes;
+          const jurosDoMes = saldoAposJuros - saldoUSD;
+          const jurosBRL = jurosDoMes * cotacaoUSD;
+          saldoUSD = saldoAposJuros;
+
+          mesesLabels.push(`M${mes}`);
+          saldoUSDs.push(saldoUSD.toFixed(2));
+          saldoBRLs.push((saldoUSD * cotacaoUSD).toFixed(2));
+
+          tabela += `<tr>
+            <td>${mes}</td>
+            <td>${aporteUSD.toFixed(2)}</td>
+            <td>${jurosDoMes.toFixed(2)}</td>
+            <td>${jurosBRL.toFixed(2)}</td>
+            <td>${saldoUSD.toFixed(2)}</td>
+            <td>${(saldoUSD * cotacaoUSD).toFixed(2)}</td>
+          </tr>`;
+        }
+
+        tabela += `</tbody></table>
+          <canvas id="chart-${pool.nome.replace(/\s+/g, "-")}" height="120"></canvas>
+        `;
+
+        results.innerHTML += tabela;
+
+        const ctx = document.getElementById(`chart-${pool.nome.replace(/\s+/g, "-")}`).getContext("2d");
+        new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: mesesLabels,
+            datasets: [
+              {
+                label: "Saldo (USD)",
+                data: saldoUSDs,
+                borderColor: "#22d3ee",
+                fill: false,
+                tension: 0.2
+              },
+              {
+                label: "Saldo (BRL)",
+                data: saldoBRLs,
+                borderColor: "#facc15",
+                fill: false,
+                tension: 0.2
+              }
+            ]
+          },
+          options: {
+            plugins: {
+              legend: { labels: { color: "#f1f5f9" } }
+            },
+            scales: {
+              x: { ticks: { color: "#f1f5f9" } },
+              y: { ticks: { color: "#f1f5f9" } }
+            }
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
