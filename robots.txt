@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://simulacao-pool.vercel.app/sitemap.xml
