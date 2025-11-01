@@ -1,211 +1,432 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <!-- META BÁSICO -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulador DeFi Pool de Liquidez | Calcule ganhos em USD e BRL</title>
-  <meta name="description" content="Simule lucros e rendimentos de pools DeFi com base em APR, TVL e volume. Veja resultados em USD e BRL com gráficos e tabelas dinâmicas.">
+  <title>Simulador DeFi Pool de Liquidez | Simule APR, TVL, Volume — João Vitor Samora Lopes</title>
+
+  <!-- DESCRIPTION -->
+  <meta name="description" content="Simulador DeFi de pool de liquidez — calcule APR/APY, compounding e projeções em USD e BRL. Configure TVL, volume 30d, smart contracts, Uniswap V3, estratégias automatizadas, yield farming e otimização de liquidez.">
+
+  <!-- AUTHOR / BRAND -->
+  <meta name="author" content="João Vitor Samora Lopes">
+  <meta name="publisher" content="João Vitor Samora Lopes">
+
+  <!-- ROBOTS -->
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+
+  <!-- KEYWORDS (ampla cobertura para queries cripto/DeFi) -->
+  <meta name="keywords" content="DeFi, decentralized finance, pool de liquidez, liquidity pool, liquidity pools, Uniswap, Uniswap V3, SushiSwap, Curve, Balancer, AMM, automated market maker, yield farming, yield farming simulator, staking, APR, APY, TVL, total value locked, volume 30d, fees, gas fees, smart contract, contrato inteligente, Solidity, impermanent loss, LP tokens, liquidity mining, yield optimizer, yield aggregator, DeFi dashboard, DeFi analytics, pool simulator, simulador DeFi, rendimento cripto, compounding, auto-compounding, Krystal Finance, liquidity strategy, farming, crypto, cryptocurrency, Ethereum, ETH, USDC, USDT, AAVE, tokenomics, rug pull, security audit, on-chain, onchain analytics, blockchain">
+
+  <!-- CANONICAL -->
+  <link rel="canonical" href="https://simulacao-pool.vercel.app/" />
+
+  <!-- OPEN GRAPH (SOCIAL PREVIEW) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://simulacao-pool.vercel.app/">
+  <meta property="og:title" content="Simulador DeFi Pool de Liquidez | João Vitor Samora Lopes">
+  <meta property="og:description" content="Simule APR, TVL e volume em pools DeFi. Ferramenta interativa para projeções mensais em USD e BRL com gráficos e tabelas.">
+  <!-- If you add an image later, replace the og:image value -->
+  <meta property="og:image" content="https://simulacao-pool.vercel.app/og-preview.png">
+  <meta property="og:site_name" content="Simulador DeFi Pool de Liquidez">
+
+  <!-- TWITTER -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@JoaoVitorSamora">
+  <meta name="twitter:title" content="Simulador DeFi Pool de Liquidez — João Vitor Samora Lopes">
+  <meta name="twitter:description" content="Ferramenta para simular rendimentos e performance de pools DeFi com APR, TVL, volume e projeções em BRL e USD.">
+
+  <!-- THEME/UX -->
+  <meta name="theme-color" content="#0f172a">
+
+  <!-- STRUCTURED DATA (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Simulador DeFi Pool de Liquidez",
+    "url": "https://simulacao-pool.vercel.app/",
+    "description": "Simule rendimentos em pools DeFi ajustando APR, TVL e volume. Veja projeções mensais em USD e BRL com gráficos e cálculos compostos.",
+    "applicationCategory": "FinanceApplication",
+    "author": {
+      "@type": "Person",
+      "name": "João Vitor Samora Lopes"
+    },
+    "creator": {
+      "@type": "Person",
+      "name": "João Vitor Samora Lopes"
+    },
+    "operatingSystem": "All",
+    "inLanguage": "pt-BR"
+  }
+  </script>
+
+  <!-- CHART.JS -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
   <style>
     :root {
       --bg: #0f172a;
-      --card: #1e293b;
+      --card: #0f172a;
+      --panel: #0f172a;
+      --container: #0f172a;
+      --card2: #111827;
+      --card-2: #1e293b;
       --text: #f1f5f9;
+      --muted: #94a3b8;
       --accent: #22d3ee;
       --accent-hover: #0ea5e9;
       --radius: 12px;
-      --transition: all 0.2s ease;
+      --transition: all 0.18s ease;
     }
-    body {
-      font-family: "Inter", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 0;
+
+    *{box-sizing:border-box}
+    body{
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#071026 0%, #0b1020 100%);
+      color:var(--text);
+      margin:0;
+      padding:20px;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
     }
-    h1 { text-align:center; margin:24px 0; font-weight:700; }
-    .container { max-width:900px; margin:0 auto; background:var(--card); padding:24px; border-radius:var(--radius); box-shadow:0 8px 24px rgba(0,0,0,0.4);}
-    .inputs { display:flex; flex-wrap:wrap; gap:16px; margin-bottom:16px; }
-    input[type="number"], input[type="text"] { padding:8px; border:none; border-radius:var(--radius); outline:none; background:#334155; color:var(--text); width:160px; transition:var(--transition);}
-    input:focus { background:#475569; }
-    button { background:var(--accent); border:none; color:#0f172a; padding:10px 16px; border-radius:var(--radius); cursor:pointer; font-weight:600; transition:var(--transition);}
-    button:hover { background:var(--accent-hover); transform:translateY(-1px);}
-    .pool-list { margin-top:20px; background:#1e293b; border-radius:var(--radius); padding:12px; }
-    .pool-item { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap;}
-    .pool-item span { font-weight:500; flex:1; min-width:150px; }
-    table { width:100%; border-collapse:collapse; margin-top:12px; background:#1e293b; border-radius:var(--radius); overflow:hidden;}
-    th, td { padding:10px; border-bottom:1px solid #334155; text-align:center;}
-    th { background:#0f172a; font-weight:600;}
-    tr:hover { background:#334155; }
-    .config { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap;}
-    label { font-size:14px; opacity:0.8;}
-    .toggle { display:flex; align-items:center; gap:8px;}
-    .results { margin-top:32px;}
-    canvas { margin-top:10px; background:#0f172a; border-radius:var(--radius); padding:10px; }
-    .collapsible { cursor:pointer; background:#334155; padding:6px 12px; border-radius:var(--radius); margin-top:8px; font-weight:600; }
-    @media(max-width:768px){ .inputs, .config { flex-direction:column; gap:12px;} input{ width:100%; } }
+
+    header{max-width:1100px;margin:0 auto 18px}
+    h1{font-size:20px;margin:0 0 6px;text-align:center}
+    p.lead{opacity:0.85;text-align:center;margin:0 0 18px;color:var(--muted)}
+
+    .container{
+      max-width:1100px;
+      margin:0 auto;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:14px;padding:20px;box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+    }
+
+    .grid{
+      display:grid;grid-template-columns:1fr 360px;gap:18px;
+    }
+
+    .panel{
+      background:var(--card-2);padding:14px;border-radius:12px;
+    }
+
+    .inputs{display:flex;flex-direction:column;gap:10px}
+    .row{display:flex;gap:10px}
+    input[type="text"],input[type="number"],select{
+      width:100%;padding:10px;border-radius:10px;border:none;background:#0b1220;color:var(--text);
+      outline:none;font-size:14px;
+    }
+
+    .small{width:120px}
+    .btn{
+      background:var(--accent);color:#041023;border:none;padding:10px 12px;border-radius:10px;font-weight:700;cursor:pointer;
+      transition:var(--transition);
+    }
+    .btn:hover{background:var(--accent-hover);transform:translateY(-2px)}
+
+    .pool-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+    .pool-card{
+      display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:#071427;
+      gap:8px;border:1px solid rgba(255,255,255,0.02);
+    }
+
+    .pool-meta{display:flex;flex-direction:column;gap:4px}
+    .pool-meta b{font-size:13px}
+    .pool-actions{display:flex;gap:8px;align-items:center}
+
+    .config{display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+    label{font-size:13px;color:var(--muted)}
+    .results{margin-top:18px}
+
+    table{width:100%;border-collapse:collapse;margin-top:8px;background:transparent}
+    th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:center;font-size:13px}
+    th{background:rgba(0,0,0,0.2);font-weight:600}
+
+    .collapsible{cursor:pointer;padding:10px;border-radius:10px;background:#0b1420;border:1px solid rgba(255,255,255,0.02);display:flex;justify-content:space-between;align-items:center}
+    .collapsible h4{margin:0;font-size:14px}
+    .collapsible small{color:var(--muted)}
+
+    canvas{width:100%!important;height:220px!important;border-radius:8px}
+
+    footer{text-align:center;padding:18px 0;color:var(--muted);font-size:13px}
+
+    /* RESPONSIVE */
+    @media(max-width:1000px){ .grid{grid-template-columns:1fr 320px} }
+    @media(max-width:820px){
+      .grid{grid-template-columns:1fr; padding-bottom:10px}
+      .panel.right{order:2}
+    }
   </style>
 </head>
 <body>
   <header>
     <h1>💰 Simulador DeFi Pool de Liquidez</h1>
-    <p style="text-align:center;opacity:0.8;">Simule seus rendimentos em pools DeFi com base no APR, TVL e volume. Veja projeções em USD e BRL.</p>
+    <p class="lead">Simule APR/APY, compounding, TVL e volume. Projeções mensais em USD e BRL — criado por João Vitor Samora Lopes.</p>
   </header>
 
   <div class="container">
-    <div class="inputs">
-      <input id="nome" type="text" placeholder="Nome da Pool" />
-      <input id="apr" type="number" step="0.0001" placeholder="APR anual (ex: 1.5)" />
-      <input id="volume" type="number" placeholder="Volume 30d (opcional)" />
-      <input id="tvl" type="number" placeholder="TVL (opcional)" />
-      <button id="addPool">Adicionar/Atualizar Pool</button>
-    </div>
-
-    <div class="config">
+    <div class="grid">
+      <!-- LEFT: CONTROLS + POOLS -->
       <div>
-        <label>Meses: </label>
-        <input id="meses" type="number" value="12" min="1" max="60" style="width:70px;" />
-        <label style="margin-left:10px;">Aporte mensal (BRL): </label>
-        <input id="aporte" type="number" value="2000" style="width:100px;" />
-        <label style="margin-left:10px;">Cotação USD: </label>
-        <input id="cotacao" type="number" step="0.01" value="5.44" style="width:80px;" />
+        <div class="panel">
+          <div class="inputs">
+            <input id="nome" type="text" placeholder="Nome da Pool (ex: USDC/AAVE)" />
+            <div class="row">
+              <input id="apr" type="number" step="0.0001" placeholder="APR anual (ex: 0.018 = 1.8%)" />
+              <input id="volume" type="number" placeholder="Volume 30d (opcional USD)" />
+              <input id="tvl" type="number" placeholder="TVL (opcional USD)" />
+            </div>
+            <div class="row">
+              <button id="addPool" class="btn">Adicionar/Atualizar Pool</button>
+              <button id="clearAll" class="btn" style="background:#ef4444;color:#fff">Limpar Tudo</button>
+            </div>
+
+            <div class="config">
+              <label>Meses:
+                <input id="meses" type="number" value="12" min="1" max="60" class="small" />
+              </label>
+              <label>Aporte mensal (BRL):
+                <input id="aporte" type="number" value="2000" class="small" />
+              </label>
+              <label>Cotação USD:
+                <input id="cotacao" type="number" step="0.01" value="5.44" class="small" />
+              </label>
+              <label style="display:flex;align-items:center;gap:6px">
+                <input id="considerar" type="checkbox" checked /> Considerar Volume/TVL
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:12px;">
+          <h3 style="margin:0 0 8px">Pools</h3>
+          <div id="poolList" class="pool-list"></div>
+        </div>
       </div>
-      <div class="toggle">
-        <label for="considerar">Considerar Volume e TVL</label>
-        <input type="checkbox" id="considerar" checked />
+
+      <!-- RIGHT: RESULTS -->
+      <div class="panel right">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <h3 style="margin:0">Resultados</h3>
+          <div>
+            <button id="simular" class="btn">Simular</button>
+          </div>
+        </div>
+
+        <div id="results" class="results"></div>
       </div>
     </div>
-
-    <div class="pool-list" id="poolList"></div>
-    <button id="simular">Simular</button>
-    <div class="results" id="results"></div>
   </div>
 
-  <footer style="text-align:center;margin:24px 0;opacity:0.6;">
-    Desenvolvido por João Vitor Samora © 2025
+  <footer>
+    Desenvolvido por João Vitor Samora Lopes © 2025 — Simulador DeFi
   </footer>
 
   <script>
-    let pools = JSON.parse(localStorage.getItem("pools")) || [];
+    // --- Estado e persistência
+    let pools = JSON.parse(localStorage.getItem("pools_v2")) || [];
     const poolList = document.getElementById("poolList");
     const results = document.getElementById("results");
     let editIndex = null;
 
+    // util
     const normalizar = (v, min, max) => (max - min ? (v - min) / (max - min) : 0);
+    const salvar = () => localStorage.setItem("pools_v2", JSON.stringify(pools));
+    const sanitizeId = s => s.replace(/[^a-z0-9\-]/gi, "-");
 
-    function salvarLocalStorage(){ localStorage.setItem("pools", JSON.stringify(pools)); }
-
-    function atualizarLista() {
+    // render lista de pools
+    function atualizarLista(){
       poolList.innerHTML = "";
-      pools.forEach((p, i) => {
-        const div = document.createElement("div");
-        div.className = "pool-item";
-        div.innerHTML = `
-          <span>${p.nome} — APR: ${(p.apr*100).toFixed(2)}% ${p.volume30d?`| Vol: ${p.volume30d}`:""} ${p.tvl?`| TVL: ${p.tvl}`:""}</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button onclick="editarPool(${i})">Editar</button>
-            <button onclick="removerPool(${i})">Remover</button>
+      if(pools.length===0){
+        poolList.innerHTML = '<div style="opacity:0.7">Nenhuma pool cadastrada. Adicione uma acima.</div>';
+        salvar(); return;
+      }
+      pools.forEach((p,i)=>{
+        const card = document.createElement("div");
+        card.className = "pool-card";
+        card.innerHTML = `
+          <div class="pool-meta">
+            <b>${p.nome}</b>
+            <small style="color:var(--muted)">${(p.apr*100).toFixed(2)}% APR • TVL: ${p.tvl?('$'+Number(p.tvl).toLocaleString()):'N/A'} • Vol30d: ${p.volume30d?('$'+Number(p.volume30d).toLocaleString()):'N/A'}</small>
+          </div>
+          <div class="pool-actions">
+            <button onclick="editarPool(${i})" title="Editar">✏️</button>
+            <button onclick="removerPool(${i})" title="Remover" style="background:#ef4444;color:#fff;border-radius:8px;padding:6px 10px;border:none">🗑️</button>
           </div>
         `;
-        poolList.appendChild(div);
+        poolList.appendChild(card);
       });
-      salvarLocalStorage();
+      salvar();
     }
 
+    // limpar campos
     function limparCampos(){
       document.getElementById("nome").value="";
       document.getElementById("apr").value="";
       document.getElementById("volume").value="";
       document.getElementById("tvl").value="";
-      editIndex=null;
+      editIndex = null;
+      document.getElementById("addPool").textContent = "Adicionar/Atualizar Pool";
     }
 
+    // adicionar/atualizar
     document.getElementById("addPool").addEventListener("click",()=>{
-      const nome=document.getElementById("nome").value.trim();
-      const apr=parseFloat(document.getElementById("apr").value);
-      const volume30d=parseFloat(document.getElementById("volume").value)||null;
-      const tvl=parseFloat(document.getElementById("tvl").value)||null;
-      if(!nome||isNaN(apr)){ alert("Informe pelo menos o nome e o APR da pool!"); return; }
-      const pool={nome,apr,volume30d,tvl};
-      if(editIndex!==null){ pools[editIndex]=pool; } else { pools.push(pool); }
+      const nome = document.getElementById("nome").value.trim();
+      const apr = parseFloat(document.getElementById("apr").value);
+      const volume30d = document.getElementById("volume").value ? parseFloat(document.getElementById("volume").value) : null;
+      const tvl = document.getElementById("tvl").value ? parseFloat(document.getElementById("tvl").value) : null;
+      if(!nome || isNaN(apr)){ return alert("Informe pelo menos o nome e o APR da pool!"); }
+      const pool = { nome, apr, volume30d, tvl };
+      if(editIndex!==null){ pools[editIndex] = pool; }
+      else { pools.push(pool); }
       atualizarLista(); limparCampos();
     });
 
-    window.removerPool=(i)=>{ pools.splice(i,1); atualizarLista(); }
-    window.editarPool=(i)=>{
-      const p=pools[i];
-      document.getElementById("nome").value=p.nome;
-      document.getElementById("apr").value=p.apr;
-      document.getElementById("volume").value=p.volume30d||"";
-      document.getElementById("tvl").value=p.tvl||"";
-      editIndex=i;
-    }
+    // editar
+    window.editarPool = (i) => {
+      const p = pools[i];
+      document.getElementById("nome").value = p.nome;
+      document.getElementById("apr").value = p.apr;
+      document.getElementById("volume").value = p.volume30d||"";
+      document.getElementById("tvl").value = p.tvl||"";
+      editIndex = i;
+      document.getElementById("addPool").textContent = "Atualizar pool";
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
 
-    document.getElementById("simular").addEventListener("click",()=>{
-      if(pools.length===0)return alert("Adicione ao menos uma pool!");
-      const meses=parseInt(document.getElementById("meses").value);
-      const aporteMensalBRL=parseFloat(document.getElementById("aporte").value);
-      const cotacaoUSD=parseFloat(document.getElementById("cotacao").value);
-      const considerar=document.getElementById("considerar").checked;
-      const diasPorMes=30;
-      const pesoVolume=0.2; const pesoTVL=0.1;
-      const volumes=pools.map(p=>p.volume30d||0); const tvls=pools.map(p=>p.tvl||0);
-      const minVol=Math.min(...volumes); const maxVol=Math.max(...volumes);
-      const minTVL=Math.min(...tvls); const maxTVL=Math.max(...tvls);
-      results.innerHTML="";
+    // remover
+    window.removerPool = (i) => {
+      if(!confirm('Remover pool?')) return;
+      pools.splice(i,1);
+      atualizarLista();
+      results.innerHTML = "";
+    };
 
-      pools.forEach(pool=>{
-        const aporteUSD=aporteMensalBRL/cotacaoUSD;
-        let apr=pool.apr;
-        if(considerar && (pool.volume30d||pool.tvl)){
-          const volNorm=normalizar(pool.volume30d||0,minVol,maxVol);
-          const tvlNorm=normalizar(pool.tvl||0,minTVL,maxTVL);
-          apr*=1+(volNorm*pesoVolume)+(tvlNorm*pesoTVL);
-        }
-        const taxaDiaria=apr/365; let saldoUSD=0; let mesesLabels=[]; let saldoUSDs=[]; let saldoBRLs=[];
-        let tabela=`
-          <div class="collapsible">▶ ${pool.nome} — APR ${(pool.apr*100).toFixed(2)}% → Ajustado ${(apr*100).toFixed(2)}%</div>
-          <div class="pool-content" style="display:none;">
-          <table>
-            <thead><tr><th>Mês</th><th>Aporte (USD)</th><th>Juros (USD)</th><th>Juros (BRL)</th><th>Saldo (USD)</th><th>Saldo (BRL)</th></tr></thead><tbody>
-        `;
-        for(let mes=1; mes<=meses; mes++){
-          saldoUSD+=aporteUSD;
-          const fatorMes=Math.pow(1+taxaDiaria,diasPorMes);
-          const saldoAposJuros=saldoUSD*fatorMes;
-          const jurosDoMes=saldoAposJuros-saldoUSD;
-          const jurosBRL=jurosDoMes*cotacaoUSD;
-          saldoUSD=saldoAposJuros;
-          mesesLabels.push(`M${mes}`);
-          saldoUSDs.push(saldoUSD.toFixed(2));
-          saldoBRLs.push((saldoUSD*cotacaoUSD).toFixed(2));
-          tabela+=`<tr><td>${mes}</td><td>${aporteUSD.toFixed(2)}</td><td>${jurosDoMes.toFixed(2)}</td><td>${jurosBRL.toFixed(2)}</td><td>${saldoUSD.toFixed(2)}</td><td>${(saldoUSD*cotacaoUSD).toFixed(2)}</td></tr>`;
-        }
-        tabela+=`</tbody></table>
-          <canvas id="chart-${pool.nome.replace(/\s+/g,"-")}" height="120"></canvas></div>`;
-        results.innerHTML+=tabela;
-
-        const ctx=document.getElementById(`chart-${pool.nome.replace(/\s+/g,"-")}`).getContext("2d");
-        new Chart(ctx,{
-          type:"line",
-          data:{labels:mesesLabels,datasets:[
-            {label:"Saldo (USD)",data:saldoUSDs,borderColor:"#22d3ee",fill:false,tension:0.2},
-            {label:"Saldo (BRL)",data:saldoBRLs,borderColor:"#facc15",fill:false,tension:0.2}
-          ]},
-          options:{plugins:{legend:{labels:{color:"#f1f5f9"}}},scales:{x:{ticks:{color:"#f1f5f9"}},y:{ticks:{color:"#f1f5f9"}}}}
-        });
-      });
-
-      // collapsible
-      document.querySelectorAll('.collapsible').forEach(c=>{
-        c.addEventListener('click',()=>{
-          const content=c.nextElementSibling;
-          content.style.display=(content.style.display==='none')?'block':'none';
-          c.textContent=(content.style.display==='none')?`▶ ${c.textContent.slice(2)}`:`▼ ${c.textContent.slice(2)}`;
-        });
-      });
+    // clear all
+    document.getElementById("clearAll").addEventListener("click", ()=>{
+      if(!confirm('Limpar todas as pools e resultados?')) return;
+      pools = []; salvar(); atualizarLista(); results.innerHTML="";
+      limparCampos();
     });
 
+    // simular
+    document.getElementById("simular").addEventListener("click", ()=>{
+      if(pools.length === 0) return alert("Adicione ao menos uma pool!");
+      const meses = parseInt(document.getElementById("meses").value) || 12;
+      const aporteMensalBRL = parseFloat(document.getElementById("aporte").value) || 2000;
+      const cotacaoUSD = parseFloat(document.getElementById("cotacao").value) || 5.44;
+      const considerar = document.getElementById("considerar").checked;
+      const diasPorMes = 30;
+      const pesoVolume = 0.2; const pesoTVL = 0.1;
+
+      // normalizadores
+      const volumes = pools.map(p=>p.volume30d||0);
+      const tvls = pools.map(p=>p.tvl||0);
+      const minVol = Math.min(...volumes); const maxVol = Math.max(...volumes);
+      const minTVL = Math.min(...tvls); const maxTVL = Math.max(...tvls);
+
+      results.innerHTML = "";
+
+      pools.forEach(pool => {
+        const aporteUSD = aporteMensalBRL / cotacaoUSD;
+        let apr = pool.apr;
+
+        if(considerar && (pool.volume30d || pool.tvl)){
+          const volNorm = normalizar(pool.volume30d||0, minVol, maxVol);
+          const tvlNorm = normalizar(pool.tvl||0, minTVL, maxTVL);
+          apr *= 1 + (volNorm * pesoVolume) + (tvlNorm * pesoTVL);
+        }
+
+        const taxaDiaria = apr / 365;
+        let saldoUSD = 0;
+        let mesesLabels = [];
+        let saldoUSDs = [];
+        let saldoBRLs = [];
+
+        // collapsible header + content wrapper
+        const idSafe = sanitizeId(pool.nome);
+        const collapsibleHtml = document.createElement('div');
+        collapsibleHtml.innerHTML = `
+          <div class="collapsible" id="header-${idSafe}">
+            <div style="display:flex;align-items:center;gap:10px">
+              <h4 style="margin:0">${pool.nome}</h4>
+              <small style="color:var(--muted)">APR ${(pool.apr*100).toFixed(2)}% • Ajustado ${(apr*100).toFixed(2)}%</small>
+            </div>
+            <small>${pool.tvl?('TVL: $'+Number(pool.tvl).toLocaleString()):'TVL: N/A'}</small>
+          </div>
+          <div class="pool-content" id="content-${idSafe}" style="display:none;margin-top:10px"></div>
+        `;
+        results.appendChild(collapsibleHtml);
+        const content = document.getElementById(`content-${idSafe}`);
+
+        // build table
+        let tableHtml = `<table>
+          <thead><tr><th>Mês</th><th>Aporte (USD)</th><th>Juros (USD)</th><th>Juros (BRL)</th><th>Saldo (USD)</th><th>Saldo (BRL)</th></tr></thead><tbody>`;
+        for(let mes=1; mes<=meses; mes++){
+          saldoUSD += aporteUSD;
+          const fatorMes = Math.pow(1 + taxaDiaria, diasPorMes);
+          const saldoAposJuros = saldoUSD * fatorMes;
+          const jurosDoMes = saldoAposJuros - saldoUSD;
+          const jurosBRL = jurosDoMes * cotacaoUSD;
+          saldoUSD = saldoAposJuros;
+
+          mesesLabels.push(`M${mes}`);
+          saldoUSDs.push(Number(saldoUSD.toFixed(2)));
+          saldoBRLs.push(Number((saldoUSD * cotacaoUSD).toFixed(2)));
+
+          tableHtml += `<tr>
+            <td>${mes}</td>
+            <td>${aporteUSD.toFixed(2)}</td>
+            <td>${jurosDoMes.toFixed(2)}</td>
+            <td>${jurosBRL.toFixed(2)}</td>
+            <td>${saldoUSD.toFixed(2)}</td>
+            <td>${(saldoUSD * cotacaoUSD).toFixed(2)}</td>
+          </tr>`;
+        }
+        tableHtml += `</tbody></table><canvas id="chart-${idSafe}" height="220"></canvas>`;
+        content.innerHTML = tableHtml;
+
+        // Chart
+        const ctx = document.getElementById(`chart-${idSafe}`).getContext('2d');
+        // ensure numeric arrays are numbers
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: mesesLabels,
+            datasets: [
+              { label: 'Saldo (USD)', data: saldoUSDs, borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,0.06)', fill:true, tension:0.25, pointRadius:2 },
+              { label: 'Saldo (BRL)', data: saldoBRLs, borderColor: '#facc15', backgroundColor: 'rgba(250,204,21,0.06)', fill:true, tension:0.25, pointRadius:2 }
+            ]
+          },
+          options: {
+            plugins: { legend:{ labels:{ color: '#f1f5f9' } } },
+            scales: {
+              x:{ ticks:{ color:'#dbeafe' } }, y:{ ticks:{ color:'#dbeafe' } }
+            },
+            maintainAspectRatio:false
+          }
+        });
+
+        // collapsible behavior
+        const headerEl = document.getElementById(`header-${idSafe}`);
+        headerEl.addEventListener('click', () => {
+          const c = document.getElementById(`content-${idSafe}`);
+          const isHidden = c.style.display === 'none' || c.style.display === '';
+          c.style.display = isHidden ? 'block' : 'none';
+          headerEl.querySelector('small:last-child').textContent = isHidden ? 'ocultar' : (pool.tvl?('TVL: $'+Number(pool.tvl).toLocaleString()):'TVL: N/A');
+        });
+
+        // SEO dinâmico por última pool simulada
+        document.title = `Simulação: ${pool.nome} | Simulador DeFi — João Vitor Samora Lopes`;
+        const descMeta = document.querySelector('meta[name="description"]');
+        if(descMeta){
+          descMeta.setAttribute('content', `Simulação da pool ${pool.nome} (APR ${(pool.apr*100).toFixed(2)}%). Projeção de rendimentos em USD e BRL por ${meses} meses.`);
+        }
+      }); // end pools.forEach
+    }); // end simular
+
+    // init
     atualizarLista();
   </script>
 </body>
