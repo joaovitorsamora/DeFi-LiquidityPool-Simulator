@@ -1,433 +1,1563 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <!-- META BÁSICO -->
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Simulador DeFi Pool de Liquidez | Simule APR, TVL, Volume — João Vitor Samora Lopes</title>
-
-  <!-- DESCRIPTION -->
-  <meta name="description" content="Simulador DeFi de pool de liquidez — calcule APR/APY, compounding e projeções em USD e BRL. Configure TVL, volume 30d, smart contracts, Uniswap V3, estratégias automatizadas, yield farming e otimização de liquidez.">
-
-  <!-- AUTHOR / BRAND -->
-  <meta name="author" content="João Vitor Samora Lopes">
-  <meta name="publisher" content="João Vitor Samora Lopes">
-
-  <!-- ROBOTS -->
-  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-
-  <!-- KEYWORDS (ampla cobertura para queries cripto/DeFi) -->
-  <meta name="keywords" content="DeFi, decentralized finance, pool de liquidez, liquidity pool, liquidity pools, Uniswap, Uniswap V3, SushiSwap, Curve, Balancer, AMM, automated market maker, yield farming, yield farming simulator, staking, APR, APY, TVL, total value locked, volume 30d, fees, gas fees, smart contract, contrato inteligente, Solidity, impermanent loss, LP tokens, liquidity mining, yield optimizer, yield aggregator, DeFi dashboard, DeFi analytics, pool simulator, simulador DeFi, rendimento cripto, compounding, auto-compounding, Krystal Finance, liquidity strategy, farming, crypto, cryptocurrency, Ethereum, ETH, USDC, USDT, AAVE, tokenomics, rug pull, security audit, on-chain, onchain analytics, blockchain">
-
-  <!-- CANONICAL -->
-  <link rel="canonical" href="https://simulacao-pool.vercel.app/" />
-
-  <!-- OPEN GRAPH (SOCIAL PREVIEW) -->
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://simulacao-pool.vercel.app/">
-  <meta property="og:title" content="Simulador DeFi Pool de Liquidez | João Vitor Samora Lopes">
-  <meta property="og:description" content="Simule APR, TVL e volume em pools DeFi. Ferramenta interativa para projeções mensais em USD e BRL com gráficos e tabelas.">
-  <!-- If you add an image later, replace the og:image value -->
-  <meta property="og:image" content="https://simulacao-pool.vercel.app/og-preview.png">
-  <meta property="og:site_name" content="Simulador DeFi Pool de Liquidez">
-
-  <!-- TWITTER -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:site" content="@JoaoVitorSamora">
-  <meta name="twitter:title" content="Simulador DeFi Pool de Liquidez — João Vitor Samora Lopes">
-  <meta name="twitter:description" content="Ferramenta para simular rendimentos e performance de pools DeFi com APR, TVL, volume e projeções em BRL e USD.">
-
-  <!-- THEME/UX -->
-  <meta name="theme-color" content="#0f172a">
-
-  <!-- STRUCTURED DATA (JSON-LD) -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Simulador DeFi Pool de Liquidez",
-    "url": "https://simulacao-pool.vercel.app/",
-    "description": "Simule rendimentos em pools DeFi ajustando APR, TVL e volume. Veja projeções mensais em USD e BRL com gráficos e cálculos compostos.",
-    "applicationCategory": "FinanceApplication",
-    "author": {
-      "@type": "Person",
-      "name": "João Vitor Samora Lopes"
-    },
-    "creator": {
-      "@type": "Person",
-      "name": "João Vitor Samora Lopes"
-    },
-    "operatingSystem": "All",
-    "inLanguage": "pt-BR"
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de pool de liquidez DeFi - João Vitor Samora Lopes</title>
+<meta name="description" content="Simulador de pool de liquidez DeFi feito por João Vitor Samora Lopes. Compare pools por APR, volume, TVL, aportes mensais, gas e perda impermanente, com projeção em dólar e real.">
+<meta name="author" content="João Vitor Samora Lopes">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://simulacao-pool.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://simulacao-pool.vercel.app/">
+<meta property="og:title" content="Simulador de pool de liquidez DeFi - João Vitor Samora Lopes">
+<meta property="og:description" content="Compare pools DeFi por APR, volume, TVL, aportes, gas e perda impermanente. Projeção mensal em dólar e real.">
+<meta property="og:site_name" content="Simulador de pool de liquidez DeFi">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Simulador de pool de liquidez DeFi - João Vitor Samora Lopes">
+<meta name="twitter:description" content="Compare pools DeFi por APR, volume, TVL, aportes, gas e perda impermanente.">
+<meta name="theme-color" content="#050607">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;1,500;1,700;1,900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Simulador de pool de liquidez DeFi",
+  "url": "https://simulacao-pool.vercel.app/",
+  "description": "Ferramenta para comparar pools de liquidez DeFi por APR, volume, TVL, aportes mensais, custo de gas e perda impermanente.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "All",
+  "inLanguage": "pt-BR",
+  "author": {
+    "@type": "Person",
+    "name": "João Vitor Samora Lopes"
+  },
+  "creator": {
+    "@type": "Person",
+    "name": "João Vitor Samora Lopes"
   }
-  </script>
-
-  <!-- CHART.JS -->
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-  <style>
-    :root {
-      --bg: #0f172a;
-      --card: #0f172a;
-      --panel: #0f172a;
-      --container: #0f172a;
-      --card2: #111827;
-      --card-2: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --accent: #22d3ee;
-      --accent-hover: #0ea5e9;
-      --radius: 12px;
-      --transition: all 0.18s ease;
-    }
-
-    *{box-sizing:border-box}
-    body{
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
-      background: linear-gradient(180deg,#071026 0%, #0b1020 100%);
-      color:var(--text);
-      margin:0;
-      padding:20px;
-      -webkit-font-smoothing:antialiased;
-      -moz-osx-font-smoothing:grayscale;
-    }
-
-    header{max-width:1100px;margin:0 auto 18px}
-    h1{font-size:20px;margin:0 0 6px;text-align:center}
-    p.lead{opacity:0.85;text-align:center;margin:0 0 18px;color:var(--muted)}
-
-    .container{
-      max-width:1100px;
-      margin:0 auto;
-      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
-      border-radius:14px;padding:20px;box-shadow: 0 10px 30px rgba(2,6,23,0.6);
-    }
-
-    .grid{
-      display:grid;grid-template-columns:1fr 360px;gap:18px;
-    }
-
-    .panel{
-      background:var(--card-2);padding:14px;border-radius:12px;
-    }
-
-    .inputs{display:flex;flex-direction:column;gap:10px}
-    .row{display:flex;gap:10px}
-    input[type="text"],input[type="number"],select{
-      width:100%;padding:10px;border-radius:10px;border:none;background:#0b1220;color:var(--text);
-      outline:none;font-size:14px;
-    }
-
-    .small{width:120px}
-    .btn{
-      background:var(--accent);color:#041023;border:none;padding:10px 12px;border-radius:10px;font-weight:700;cursor:pointer;
-      transition:var(--transition);
-    }
-    .btn:hover{background:var(--accent-hover);transform:translateY(-2px)}
-
-    .pool-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
-    .pool-card{
-      display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:#071427;
-      gap:8px;border:1px solid rgba(255,255,255,0.02);
-    }
-
-    .pool-meta{display:flex;flex-direction:column;gap:4px}
-    .pool-meta b{font-size:13px}
-    .pool-actions{display:flex;gap:8px;align-items:center}
-
-    .config{display:flex;flex-direction:row;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
-    label{font-size:13px;color:var(--muted)}
-    .results{margin-top:18px}
-
-    table{width:100%;border-collapse:collapse;margin-top:8px;background:transparent}
-    th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,0.03);text-align:center;font-size:13px}
-    th{background:rgba(0,0,0,0.2);font-weight:600}
-
-    .collapsible{cursor:pointer;padding:10px;border-radius:10px;background:#0b1420;border:1px solid rgba(255,255,255,0.02);display:flex;justify-content:space-between;align-items:center}
-    .collapsible h4{margin:0;font-size:14px}
-    .collapsible small{color:var(--muted)}
-
-    canvas{width:100%!important;height:220px!important;border-radius:8px}
-
-    footer{text-align:center;padding:18px 0;color:var(--muted);font-size:13px}
-
-    /* RESPONSIVE */
-    @media(max-width:1000px){ .grid{grid-template-columns:1fr 320px} }
-    @media(max-width:820px){
-      .grid{grid-template-columns:1fr; padding-bottom:10px}
-      .panel.right{order:2}
-    }
-  </style>
+}
+</script>
+<style>
+:root{
+  --bg:#050607;
+  --panel:rgba(13,15,17,.82);
+  --panel2:rgba(18,20,23,.9);
+  --line:rgba(235,238,240,.16);
+  --line2:rgba(235,238,240,.32);
+  --text:#eef0f1;
+  --muted:#9aa1a6;
+  --faint:#62686d;
+  --lilac:#b9a7e6;
+  --cyan:#8fd8d2;
+  --amber:#e3c07f;
+  --rose:#e2a0a8;
+  --green:#a8d5a2;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--sans);
+  font-size:16px;
+  line-height:1.5;
+  overflow-x:hidden;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:0;
+  background-image:
+    radial-gradient(circle,rgba(238,240,241,.13) 1px,transparent 1px),
+    linear-gradient(rgba(238,240,241,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(238,240,241,.045) 1px,transparent 1px);
+  background-size:26px 26px,104px 104px,104px 104px;
+}
+a{color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:3px}
+.hud{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.topbar{
+  position:relative;
+  z-index:2;
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  padding:18px 20px;
+  border-bottom:1px solid var(--line);
+}
+.topbar .hud{white-space:nowrap}
+.topbar .mid{display:none}
+.hero{
+  position:relative;
+  z-index:1;
+  min-height:72svh;
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-end;
+  padding:28px 20px 34px;
+  border-bottom:1px solid var(--line);
+  overflow:hidden;
+}
+#particles{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+}
+.hero-inner{position:relative;z-index:1;pointer-events:none}
+.hero-inner a,.hero-inner button{pointer-events:auto}
+.plus{font-family:var(--mono);color:var(--faint);font-size:14px}
+.hero-meta{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:18px;
+}
+h1{
+  margin:0;
+  font-size:clamp(52px,15vw,168px);
+  line-height:.86;
+  font-weight:900;
+  font-style:italic;
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+}
+h1 .thin{display:block;font-weight:500;color:transparent;-webkit-text-stroke:1.5px rgba(238,240,241,.78)}
+.hero p{
+  max-width:560px;
+  margin:22px 0 0;
+  color:#c7cbce;
+  font-size:17px;
+}
+.hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:18px;
+  margin-top:26px;
+}
+.cta{
+  display:inline-block;
+  background:#f2f3f3;
+  color:#050607;
+  text-decoration:none;
+  border:1px solid #f2f3f3;
+  border-radius:999px;
+  padding:13px 24px;
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-weight:500;
+}
+.cta:hover{background:transparent;color:var(--text)}
+.textlink{
+  background:none;
+  border:0;
+  color:var(--text);
+  padding:6px 0;
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  text-decoration:underline;
+  text-underline-offset:5px;
+}
+main{position:relative;z-index:1}
+.section{
+  padding:44px 20px;
+  border-bottom:1px solid var(--line);
+}
+.section-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:16px;
+  margin-bottom:26px;
+}
+h2{
+  margin:0;
+  font-size:clamp(30px,7vw,58px);
+  line-height:.95;
+  font-weight:900;
+  font-style:italic;
+  text-transform:uppercase;
+  letter-spacing:-.02em;
+}
+h3{margin:0;font-size:19px;font-weight:600}
+.num{
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--lilac);
+  letter-spacing:.14em;
+}
+.grid{display:grid;gap:14px}
+.card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:20px;
+}
+.card-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  padding-bottom:14px;
+  margin-bottom:16px;
+  border-bottom:1px solid var(--line);
+}
+form{display:grid;gap:14px}
+.field{display:grid;gap:6px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+input[type="text"],input[type="number"],select{
+  width:100%;
+  min-height:48px;
+  background:rgba(5,6,7,.72);
+  border:1px solid var(--line2);
+  border-radius:0;
+  color:var(--text);
+  padding:11px 12px;
+  font-family:var(--mono);
+  font-size:15px;
+}
+input::placeholder{color:var(--faint)}
+input[aria-invalid="true"]{border-color:var(--rose)}
+.hint{font-size:13px;color:var(--muted)}
+.error{display:none;font-size:13px;color:var(--rose)}
+.error.on{display:block}
+.segmented{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  background:rgba(5,6,7,.8);
+  border:1px solid var(--line2);
+  border-radius:999px;
+  padding:4px;
+  gap:4px;
+}
+.segmented button{
+  border:0;
+  border-radius:999px;
+  background:transparent;
+  color:var(--muted);
+  min-height:42px;
+  padding:8px 10px;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.segmented button[aria-pressed="true"]{background:#f2f3f3;color:#050607}
+.switch-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  border:1px solid var(--line);
+  padding:13px 14px;
+}
+.switch-row .hint{margin-top:2px}
+.switch{position:relative;flex:0 0 auto;width:56px;height:32px}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.switch span{
+  position:absolute;
+  inset:0;
+  border:1px solid var(--line2);
+  border-radius:999px;
+  background:rgba(5,6,7,.8);
+  pointer-events:none;
+}
+.switch span::after{
+  content:"";
+  position:absolute;
+  top:4px;
+  left:4px;
+  width:22px;
+  height:22px;
+  border-radius:50%;
+  background:var(--muted);
+  transition:transform .18s ease,background .18s ease;
+}
+.switch input:checked + span::after{transform:translateX(24px);background:#f2f3f3}
+.switch input:focus-visible + span{outline:2px solid var(--lilac);outline-offset:3px}
+.btn{
+  min-height:50px;
+  border:1px solid #f2f3f3;
+  border-radius:999px;
+  background:#f2f3f3;
+  color:#050607;
+  padding:12px 22px;
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  font-weight:500;
+}
+.btn:hover{background:transparent;color:var(--text)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--line2)}
+.btn.ghost:hover{border-color:var(--text)}
+.btn.danger{border-color:rgba(226,160,168,.65);color:var(--rose);background:transparent}
+.btn.small{min-height:40px;padding:8px 16px;font-size:11px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pool-list{display:grid;gap:12px}
+.pool{
+  background:var(--panel2);
+  border:1px solid var(--line);
+  padding:16px;
+  text-align:left;
+  width:100%;
+  color:var(--text);
+}
+.pool[aria-pressed="true"]{border-color:var(--lilac)}
+.pool-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.pool-name{font-size:20px;font-weight:700;font-style:italic;text-transform:uppercase;overflow-wrap:anywhere}
+.pool-apr{font-family:var(--mono);color:var(--lilac);white-space:nowrap}
+.pool-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px 16px;
+  margin-top:8px;
+  font-family:var(--mono);
+  font-size:12px;
+  color:var(--muted);
+}
+.pool-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.empty{
+  border:1px dashed var(--line2);
+  padding:26px 18px;
+  color:var(--muted);
+}
+.rank{display:grid;gap:12px}
+.rank-card{
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:18px;
+}
+.rank-card.first{border-color:rgba(185,167,230,.7)}
+.rank-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.rank-pos{font-family:var(--mono);color:var(--lilac);font-size:12px;letter-spacing:.14em}
+.big{
+  font-size:clamp(28px,8vw,42px);
+  font-weight:900;
+  font-style:italic;
+  line-height:1;
+  margin:14px 0 4px;
+  overflow-wrap:anywhere;
+}
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  margin-top:16px;
+}
+.stat{background:rgba(5,6,7,.78);padding:12px}
+.stat dt{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.stat dd{margin:4px 0 0;font-family:var(--mono);font-size:15px;overflow-wrap:anywhere}
+.chart-wrap{
+  background:var(--panel);
+  border:1px solid var(--line);
+  padding:18px;
+  margin-top:14px;
+}
+#chart{width:100%;height:300px;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:18px;height:2px;vertical-align:middle;margin-right:7px}
+details{
+  background:var(--panel);
+  border:1px solid var(--line);
+  margin-top:12px;
+}
+summary{
+  cursor:pointer;
+  padding:16px 18px;
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+}
+.table-scroll{overflow-x:auto;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;min-width:620px;font-family:var(--mono);font-size:13px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-weight:500;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+.about{display:grid;gap:14px}
+.about .card p{margin:0;color:#c7cbce}
+.about .card p + p{margin-top:12px}
+footer{
+  position:relative;
+  z-index:1;
+  padding:30px 20px 42px;
+  display:grid;
+  gap:10px;
+}
+.status{min-height:22px;font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.search-card{margin-bottom:14px}
+.search-row{display:grid;gap:12px}
+select{width:100%;min-height:48px;background:rgba(5,6,7,.72);border:1px solid var(--line2);border-radius:0;color:var(--text);padding:11px 12px;font-family:var(--mono);font-size:15px}
+.search-results{display:grid;gap:10px;margin-top:16px}
+.result{border:1px solid var(--line);background:var(--panel2);padding:16px;display:grid;gap:10px}
+.result-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.result-name{font-size:19px;font-weight:700;font-style:italic;text-transform:uppercase;overflow-wrap:anywhere}
+.badge{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--lilac);border:1px solid rgba(185,167,230,.55);padding:4px 8px;white-space:nowrap}
+.result-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+.warn{color:var(--amber)}
+@media (min-width:760px){.search-row{grid-template-columns:1fr 190px 190px auto;align-items:end}.result{grid-template-columns:1fr auto;align-items:center}}
+@media (min-width:760px){
+  .topbar,.hero,.section,footer{padding-left:40px;padding-right:40px}
+  .topbar .mid{display:block}
+  .grid.two{grid-template-columns:1fr 1fr;align-items:start}
+  .rank{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .about{grid-template-columns:repeat(3,1fr)}
+  .stats{grid-template-columns:repeat(3,1fr)}
+  #chart{height:360px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .switch span::after{transition:none}
+}
+</style>
 </head>
 <body>
-  <header>
-    <h1>💰 Simulador DeFi Pool de Liquidez</h1>
-    <p class="lead">Simule APR/APY, compounding, TVL e volume. Projeções mensais em USD e BRL — criado por João Vitor Samora Lopes.</p>
-  </header>
+<header class="topbar">
+  <span class="hud">Pool / Liquidez / DeFi</span>
+  <span class="hud mid">Simulação mensal em USD e BRL</span>
+  <span class="hud">João Vitor Samora</span>
+</header>
 
-  <div class="container">
-    <div class="grid">
-      <!-- LEFT: CONTROLS + POOLS -->
-      <div>
-        <div class="panel">
-          <div class="inputs">
-            <input id="nome" type="text" placeholder="Nome da Pool (ex: USDC/AAVE)" />
-            <div class="row">
-              <input id="apr" type="number" step="0.0001" placeholder="APR anual (ex: 0.018 = 1.8%)" />
-              <input id="volume" type="number" placeholder="Volume 30d (opcional USD)" />
-              <input id="tvl" type="number" placeholder="TVL (opcional USD)" />
-            </div>
-            <div class="row">
-              <button id="addPool" class="btn">Adicionar/Atualizar Pool</button>
-              <button id="clearAll" class="btn" style="background:#ef4444;color:#fff">Limpar Tudo</button>
-            </div>
-
-            <div class="config">
-              <label>Meses:
-                <input id="meses" type="number" value="12" min="1" max="60" class="small" />
-              </label>
-              <label>Aporte mensal (BRL):
-                <input id="aporte" type="number" value="2000" class="small" />
-              </label>
-              <label>Cotação USD:
-                <input id="cotacao" type="number" step="0.01" value="5.44" class="small" />
-              </label>
-              <label style="display:flex;align-items:center;gap:6px">
-                <input id="considerar" type="checkbox" checked /> Considerar Volume/TVL
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel" style="margin-top:12px;">
-          <h3 style="margin:0 0 8px">Pools</h3>
-          <div id="poolList" class="pool-list"></div>
-        </div>
-      </div>
-
-      <!-- RIGHT: RESULTS -->
-      <div class="panel right">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-          <h3 style="margin:0">Resultados</h3>
-          <div>
-            <button id="simular" class="btn">Simular</button>
-          </div>
-        </div>
-
-        <div id="results" class="results"></div>
-      </div>
+<section class="hero">
+  <canvas id="particles" aria-hidden="true"></canvas>
+  <div class="hero-inner">
+    <div class="hero-meta">
+      <span class="plus">+</span>
+      <span class="hud" id="heroHud">Núcleo da pool</span>
+      <span class="plus">+</span>
+    </div>
+    <h1>Pool de<span class="thin">liquidez</span></h1>
+    <p>Busque pools reais em DEX ou monte a sua. A conta inclui aportes, reinvestimento, custo de gas e perda impermanente.</p>
+    <div class="hero-actions">
+      <a class="cta" href="#simulador">Montar simulação</a>
+      <button class="textlink" type="button" id="pauseParticles">Pausar partículas</button>
     </div>
   </div>
+</section>
 
-  <footer>
-    Desenvolvido por João Vitor Samora Lopes © 2025 — Simulador DeFi
-  </footer>
-
-  <script>
-    // --- Estado e persistência
-    let pools = JSON.parse(localStorage.getItem("pools_v2")) || [];
-    const poolList = document.getElementById("poolList");
-    const results = document.getElementById("results");
-    let editIndex = null;
-
-    // util
-    const normalizar = (v, min, max) => (max - min ? (v - min) / (max - min) : 0);
-    const salvar = () => localStorage.setItem("pools_v2", JSON.stringify(pools));
-    const sanitizeId = s => s.replace(/[^a-z0-9\-]/gi, "-");
-
-    // render lista de pools
-    function atualizarLista(){
-      poolList.innerHTML = "";
-      if(pools.length===0){
-        poolList.innerHTML = '<div style="opacity:0.7">Nenhuma pool cadastrada. Adicione uma acima.</div>';
-        salvar(); return;
-      }
-      pools.forEach((p,i)=>{
-        const card = document.createElement("div");
-        card.className = "pool-card";
-        card.innerHTML = `
-          <div class="pool-meta">
-            <b>${p.nome}</b>
-            <small style="color:var(--muted)">${(p.apr*100).toFixed(2)}% APR • TVL: ${p.tvl?('$'+Number(p.tvl).toLocaleString()):'N/A'} • Vol30d: ${p.volume30d?('$'+Number(p.volume30d).toLocaleString()):'N/A'}</small>
+<main>
+<section class="section" id="simulador">
+  <div class="section-head">
+    <h2>Simulador</h2>
+    <span class="num">01 / Entrada</span>
+  </div>
+  <div class="card search-card">
+    <div class="card-head">
+      <h3>Buscar pool em DEX</h3>
+      <span class="num">01</span>
+    </div>
+    <form id="searchForm" novalidate>
+      <div class="search-row">
+        <div class="field">
+          <label for="busca">Nome, símbolo ou endereço</label>
+          <input id="busca" type="text" maxlength="120" placeholder="ETH/USDC" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="rede">Rede</label>
+          <select id="rede">
+            <option value="">Todas as redes</option>
+            <option value="ethereum">Ethereum</option>
+            <option value="base">Base</option>
+            <option value="arbitrum">Arbitrum</option>
+            <option value="polygon">Polygon</option>
+            <option value="bsc">BNB Chain</option>
+            <option value="solana">Solana</option>
+            <option value="optimism">Optimism</option>
+            <option value="avalanche">Avalanche</option>
+            <option value="linea">Linea</option>
+            <option value="scroll">Scroll</option>
+            <option value="zksync">zkSync</option>
+            <option value="blast">Blast</option>
+            <option value="mantle">Mantle</option>
+            <option value="berachain">Berachain</option>
+            <option value="sonic">Sonic</option>
+            <option value="unichain">Unichain</option>
+            <option value="worldchain">World Chain</option>
+            <option value="sui">Sui</option>
+            <option value="aptos">Aptos</option>
+            <option value="ton">TON</option>
+            <option value="tron">Tron</option>
+            <option value="hyperliquid">Hyperliquid / HyperEVM</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="liqMin">Liquidez mínima em USD</label>
+          <input id="liqMin" type="number" min="0" step="any" inputmode="decimal" value="10000">
+        </div>
+        <button class="btn" type="submit" id="searchBtn">Buscar</button>
+      </div>
+      <p class="hint">Padrão todas as redes. Filtro de rede é opcional. Fonte principal DexScreener, reserva GeckoTerminal. Sem chave e sem cadastro.</p>
+      <span class="status" id="searchStatus" role="status" aria-live="polite"></span>
+    </form>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <div class="grid two">
+    <div class="card">
+      <div class="card-head">
+        <h3 id="formTitle">Nova pool</h3>
+        <span class="num">02</span>
+      </div>
+      <form id="poolForm" novalidate>
+        <div class="field">
+          <label for="nome">Nome da pool</label>
+          <input id="nome" type="text" maxlength="60" placeholder="USDC / ETH" autocomplete="off">
+          <span class="error" id="errNome">Escreva o nome da pool.</span>
+        </div>
+        <div class="field">
+          <label id="modoLabel">Fonte do APR</label>
+          <div class="segmented" role="group" aria-labelledby="modoLabel">
+            <button type="button" id="modoInformado" aria-pressed="true">APR informado</button>
+            <button type="button" id="modoVolume" aria-pressed="false">Pelo volume</button>
           </div>
-          <div class="pool-actions">
-            <button onclick="editarPool(${i})" title="Editar">✏️</button>
-            <button onclick="removerPool(${i})" title="Remover" style="background:#ef4444;color:#fff;border-radius:8px;padding:6px 10px;border:none">🗑️</button>
-          </div>
-        `;
-        poolList.appendChild(card);
-      });
-      salvar();
-    }
-
-    // limpar campos
-    function limparCampos(){
-      document.getElementById("nome").value="";
-      document.getElementById("apr").value="";
-      document.getElementById("volume").value="";
-      document.getElementById("tvl").value="";
-      editIndex = null;
-      document.getElementById("addPool").textContent = "Adicionar/Atualizar Pool";
-    }
-
-    // adicionar/atualizar
-    document.getElementById("addPool").addEventListener("click",()=>{
-      const nome = document.getElementById("nome").value.trim();
-      const apr = parseFloat(document.getElementById("apr").value);
-      const volume30d = document.getElementById("volume").value ? parseFloat(document.getElementById("volume").value) : null;
-      const tvl = document.getElementById("tvl").value ? parseFloat(document.getElementById("tvl").value) : null;
-      if(!nome || isNaN(apr)){ return alert("Informe pelo menos o nome e o APR da pool!"); }
-      const pool = { nome, apr, volume30d, tvl };
-      if(editIndex!==null){ pools[editIndex] = pool; }
-      else { pools.push(pool); }
-      atualizarLista(); limparCampos();
-    });
-
-    // editar
-    window.editarPool = (i) => {
-      const p = pools[i];
-      document.getElementById("nome").value = p.nome;
-      document.getElementById("apr").value = p.apr;
-      document.getElementById("volume").value = p.volume30d||"";
-      document.getElementById("tvl").value = p.tvl||"";
-      editIndex = i;
-      document.getElementById("addPool").textContent = "Atualizar pool";
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    // remover
-    window.removerPool = (i) => {
-      if(!confirm('Remover pool?')) return;
-      pools.splice(i,1);
-      atualizarLista();
-      results.innerHTML = "";
-    };
-
-    // clear all
-    document.getElementById("clearAll").addEventListener("click", ()=>{
-      if(!confirm('Limpar todas as pools e resultados?')) return;
-      pools = []; salvar(); atualizarLista(); results.innerHTML="";
-      limparCampos();
-    });
-
-    // simular
-    document.getElementById("simular").addEventListener("click", ()=>{
-      if(pools.length === 0) return alert("Adicione ao menos uma pool!");
-      const meses = parseInt(document.getElementById("meses").value) || 12;
-      const aporteMensalBRL = parseFloat(document.getElementById("aporte").value) || 2000;
-      const cotacaoUSD = parseFloat(document.getElementById("cotacao").value) || 5.44;
-      const considerar = document.getElementById("considerar").checked;
-      const diasPorMes = 30;
-      const pesoVolume = 0.2; const pesoTVL = 0.1;
-
-      // normalizadores
-      const volumes = pools.map(p=>p.volume30d||0);
-      const tvls = pools.map(p=>p.tvl||0);
-      const minVol = Math.min(...volumes); const maxVol = Math.max(...volumes);
-      const minTVL = Math.min(...tvls); const maxTVL = Math.max(...tvls);
-
-      results.innerHTML = "";
-
-      pools.forEach(pool => {
-        const aporteUSD = aporteMensalBRL / cotacaoUSD;
-        let apr = pool.apr;
-
-        if(considerar && (pool.volume30d || pool.tvl)){
-          const volNorm = normalizar(pool.volume30d||0, minVol, maxVol);
-          const tvlNorm = normalizar(pool.tvl||0, minTVL, maxTVL);
-          apr *= 1 + (volNorm * pesoVolume) + (tvlNorm * pesoTVL);
-        }
-
-        const taxaDiaria = apr / 365;
-        let saldoUSD = 0;
-        let mesesLabels = [];
-        let saldoUSDs = [];
-        let saldoBRLs = [];
-
-        // collapsible header + content wrapper
-        const idSafe = sanitizeId(pool.nome);
-        const collapsibleHtml = document.createElement('div');
-        collapsibleHtml.innerHTML = `
-          <div class="collapsible" id="header-${idSafe}">
-            <div style="display:flex;align-items:center;gap:10px">
-              <h4 style="margin:0">${pool.nome}</h4>
-              <small style="color:var(--muted)">APR ${(pool.apr*100).toFixed(2)}% • Ajustado ${(apr*100).toFixed(2)}%</small>
+        </div>
+        <div class="field" id="aprField">
+          <label for="apr">APR ao ano em %</label>
+          <input id="apr" type="number" min="0" max="10000" step="0.01" inputmode="decimal" placeholder="18">
+          <span class="hint">Digite 18 para 18% ao ano.</span>
+          <span class="error" id="errApr">Informe um APR entre 0 e 10000.</span>
+        </div>
+        <div id="volumeFields" hidden>
+          <div class="field-row">
+            <div class="field">
+              <label for="volume">Volume por dia em USD</label>
+              <input id="volume" type="number" min="0" step="any" inputmode="decimal" placeholder="250000">
+              <span class="error" id="errVolume">Informe o volume diário.</span>
             </div>
-            <small>${pool.tvl?('TVL: $'+Number(pool.tvl).toLocaleString()):'TVL: N/A'}</small>
+            <div class="field">
+              <label for="fee">Taxa da pool em %</label>
+              <input id="fee" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="0.30">
+              <span class="error" id="errFee">Informe a taxa, ex 0.30.</span>
+            </div>
           </div>
-          <div class="pool-content" id="content-${idSafe}" style="display:none;margin-top:10px"></div>
-        `;
-        results.appendChild(collapsibleHtml);
-        const content = document.getElementById(`content-${idSafe}`);
+          <p class="hint">APR estimado = volume diário x 365 x taxa, dividido pelo TVL.</p>
+          <p class="hint warn" id="feeWarn" hidden>Pool importada. Confira a taxa da pool na DEX antes de simular. O padrão inicial é 0,30%.</p>
+        </div>
+        <div class="field">
+          <label for="tvl">TVL em USD</label>
+          <input id="tvl" type="number" min="0" step="any" inputmode="decimal" placeholder="5000000">
+          <span class="hint" id="tvlHint">Opcional no modo APR informado.</span>
+          <span class="error" id="errTvl">No modo pelo volume, o TVL precisa ser maior que zero.</span>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit" id="savePool">Adicionar pool</button>
+          <button class="textlink" type="button" id="cancelEdit" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </div>
 
-        // build table
-        let tableHtml = `<table>
-          <thead><tr><th>Mês</th><th>Aporte (USD)</th><th>Juros (USD)</th><th>Juros (BRL)</th><th>Saldo (USD)</th><th>Saldo (BRL)</th></tr></thead><tbody>`;
-        for(let mes=1; mes<=meses; mes++){
-          saldoUSD += aporteUSD;
-          const fatorMes = Math.pow(1 + taxaDiaria, diasPorMes);
-          const saldoAposJuros = saldoUSD * fatorMes;
-          const jurosDoMes = saldoAposJuros - saldoUSD;
-          const jurosBRL = jurosDoMes * cotacaoUSD;
-          saldoUSD = saldoAposJuros;
+    <div class="card">
+      <div class="card-head">
+        <h3>Sua posição</h3>
+        <span class="num">03</span>
+      </div>
+      <form id="configForm" novalidate>
+        <div class="field-row">
+          <div class="field">
+            <label for="capital">Capital inicial em R$</label>
+            <input id="capital" type="number" min="0" step="any" inputmode="decimal" value="5000">
+          </div>
+          <div class="field">
+            <label for="aporte">Aporte mensal em R$</label>
+            <input id="aporte" type="number" min="0" step="any" inputmode="decimal" value="1000">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="meses">Meses</label>
+            <input id="meses" type="number" min="1" max="240" step="1" inputmode="numeric" value="12">
+          </div>
+          <div class="field">
+            <label for="cotacao">Dólar em R$</label>
+            <input id="cotacao" type="number" min="0.01" step="0.01" inputmode="decimal" value="5.44">
+            <button class="textlink" type="button" id="updateFx">Atualizar cotação</button>
+            <span class="hint" id="fxStatus"></span>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="gas">Gas por mês em R$</label>
+            <input id="gas" type="number" min="0" step="any" inputmode="decimal" value="0">
+          </div>
+          <div class="field">
+            <label for="variacao">Variação de preço do par em %</label>
+            <input id="variacao" type="number" min="-99" step="any" inputmode="decimal" value="0">
+            <span class="hint">Usada só na perda impermanente.</span>
+          </div>
+        </div>
+        <div class="switch-row">
+          <div>
+            <label for="reinvestir">Reinvestir rendimentos</label>
+            <div class="hint">Ligado, o rendimento rende junto no mês seguinte.</div>
+          </div>
+          <label class="switch">
+            <input id="reinvestir" type="checkbox" checked>
+            <span aria-hidden="true"></span>
+          </label>
+        </div>
+        <span class="error" id="errConfig">Confira os valores. Meses de 1 a 240 e dólar maior que zero.</span>
+        <button class="btn" type="submit">Simular e comparar</button>
+      </form>
+    </div>
+  </div>
+</section>
 
-          mesesLabels.push(`M${mes}`);
-          saldoUSDs.push(Number(saldoUSD.toFixed(2)));
-          saldoBRLs.push(Number((saldoUSD * cotacaoUSD).toFixed(2)));
+<section class="section">
+  <div class="section-head">
+    <h2>Pools</h2>
+    <span class="num">02 / Comparação</span>
+  </div>
+  <div class="pool-list" id="poolList"></div>
+  <div class="actions" style="margin-top:16px">
+    <button class="btn ghost small" type="button" id="clearAll">Limpar pools</button>
+    <span class="status" id="status" role="status" aria-live="polite"></span>
+  </div>
+</section>
 
-          tableHtml += `<tr>
-            <td>${mes}</td>
-            <td>${aporteUSD.toFixed(2)}</td>
-            <td>${jurosDoMes.toFixed(2)}</td>
-            <td>${jurosBRL.toFixed(2)}</td>
-            <td>${saldoUSD.toFixed(2)}</td>
-            <td>${(saldoUSD * cotacaoUSD).toFixed(2)}</td>
-          </tr>`;
+<section class="section" id="resultados">
+  <div class="section-head">
+    <h2>Resultado</h2>
+    <span class="num">03 / Ranking</span>
+  </div>
+  <div id="results">
+    <div class="empty">Adicione uma pool e toque em simular. O ranking aparece aqui, do maior saldo final para o menor.</div>
+  </div>
+  <div class="actions" style="margin-top:16px" id="exportActions" hidden>
+    <button class="btn ghost small" type="button" id="exportCsv">Exportar CSV</button>
+    <button class="textlink" type="button" id="copySummary">Copiar resumo</button>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Como a conta funciona</h2>
+    <span class="num">04 / Método</span>
+  </div>
+  <div class="about">
+    <article class="card">
+      <div class="card-head"><h3>APR</h3><span class="num">01</span></div>
+      <p>APR informado entra do jeito que você digitou, em porcentagem ao ano. No modo pelo volume, o APR vem das taxas: volume diário vezes 365 vezes a taxa da pool, dividido pelo TVL.</p>
+      <p>Volume alto sozinho não aumenta rendimento. Quem manda é quanto de taxa cada dólar de liquidez captura.</p>
+    </article>
+    <article class="card">
+      <div class="card-head"><h3>Mês a mês</h3><span class="num">02</span></div>
+      <p>O aporte entra no começo do mês. O rendimento do mês usa a taxa diária do APR ao longo dos dias do mês. O gas mensal sai do saldo no fim do mês.</p>
+      <p>Sem reinvestimento, o rendimento acumulado fica parado e não rende nos meses seguintes.</p>
+    </article>
+    <article class="card">
+      <div class="card-head"><h3>Perda impermanente</h3><span class="num">03</span></div>
+      <p>Com a variação de preço do par, a perda estimada usa a fórmula 2 vezes a raiz de r, dividido por 1 mais r, menos 1. O r é 1 mais a variação.</p>
+      <p>É uma estimativa para pool de dois ativos em proporção igual. Não é previsão de preço.</p>
+    </article>
+  </div>
+  <p class="hint" style="margin-top:20px;max-width:760px">Simulador de pool de liquidez DeFi criado por João Vitor Samora Lopes. Serve para comparar cenários antes de aportar. APR de pool muda com volume, TVL e preço dos tokens, então trate o resultado como cenário, não como promessa de retorno.</p>
+</section>
+</main>
+
+<footer>
+  <span class="hud">Simulador de pool de liquidez DeFi</span>
+  <span class="hint">Feito por João Vitor Samora Lopes. Os dados ficam salvos só neste navegador.</span>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const cores = ["#b9a7e6", "#eef0f1", "#8fd8d2", "#e3c07f", "#e2a0a8", "#a8d5a2"];
+const fmtUSD = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "USD", maximumFractionDigits: 2 });
+const fmtBRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 2 });
+const fmtNum = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+let modo = "informado";
+let editId = null;
+let selectedId = null;
+let lastResults = [];
+let clearArmed = false;
+let pendingImport = null;
+let searchTimer = null;
+let searchSeq = 0;
+
+function parseNum(v) {
+  if (typeof v !== "string") return NaN;
+  const s = v.trim().replace(/\s/g, "");
+  if (!s) return NaN;
+  if (s.includes(",")) return Number(s.replace(/\./g, "").replace(",", "."));
+  return Number(s);
+}
+function uid() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function aprDaPool(pool) {
+  if (pool.modo === "volume") {
+    if (!(pool.tvl > 0)) return 0;
+    return (pool.volume * 365 * (pool.fee / 100) / pool.tvl) * 100;
+  }
+  return pool.apr;
+}
+function carregar() {
+  try {
+    const novo = JSON.parse(localStorage.getItem("pools_v3") || "null");
+    if (Array.isArray(novo)) return novo;
+  } catch (e) { return []; }
+  try {
+    const antigo = JSON.parse(localStorage.getItem("pools_v2") || "null");
+    if (Array.isArray(antigo)) {
+      return antigo.map(p => ({
+        id: uid(),
+        nome: String(p.nome || "Pool"),
+        modo: "informado",
+        apr: Number(p.apr || 0) * 100,
+        volume: p.volume30d ? Number(p.volume30d) / 30 : 0,
+        fee: 0.3,
+        tvl: Number(p.tvl || 0)
+      }));
+    }
+  } catch (e) { return []; }
+  return [];
+}
+let pools = carregar();
+function salvar() {
+  localStorage.setItem("pools_v3", JSON.stringify(pools));
+}
+function setStatus(msg) {
+  $("status").textContent = msg;
+}
+function erro(inputId, errId, on) {
+  $(errId).classList.toggle("on", on);
+  $(inputId).setAttribute("aria-invalid", on ? "true" : "false");
+  return !on;
+}
+function setModo(novo) {
+  modo = novo;
+  $("modoInformado").setAttribute("aria-pressed", modo === "informado" ? "true" : "false");
+  $("modoVolume").setAttribute("aria-pressed", modo === "volume" ? "true" : "false");
+  $("aprField").hidden = modo !== "informado";
+  $("volumeFields").hidden = modo !== "volume";
+  $("tvlHint").textContent = modo === "volume" ? "Obrigatório neste modo." : "Opcional no modo APR informado.";
+}
+$("modoInformado").addEventListener("click", () => setModo("informado"));
+$("modoVolume").addEventListener("click", () => setModo("volume"));
+
+function limparForm() {
+  $("poolForm").reset();
+  editId = null;
+  $("formTitle").textContent = "Nova pool";
+  $("savePool").textContent = "Adicionar pool";
+  $("cancelEdit").hidden = true;
+  pendingImport = null;
+  $("feeWarn").hidden = true;
+  setModo("informado");
+}
+$("cancelEdit").addEventListener("click", limparForm);
+
+$("poolForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  const nome = $("nome").value.trim();
+  const apr = parseNum($("apr").value);
+  const volume = parseNum($("volume").value);
+  const fee = parseNum($("fee").value);
+  const tvlRaw = $("tvl").value.trim();
+  const tvl = tvlRaw ? parseNum(tvlRaw) : 0;
+  let ok = erro("nome", "errNome", !nome);
+  if (modo === "informado") {
+    ok = erro("apr", "errApr", !(apr >= 0 && apr <= 10000)) && ok;
+  } else {
+    ok = erro("volume", "errVolume", !(volume > 0)) && ok;
+    ok = erro("fee", "errFee", !(fee >= 0 && fee <= 100)) && ok;
+  }
+  ok = erro("tvl", "errTvl", modo === "volume" ? !(tvl > 0) : !(tvl >= 0)) && ok;
+  if (!ok) { setStatus("Confira os campos marcados."); return; }
+  const anterior = editId ? pools.find(p => p.id === editId) : null;
+  const pool = {
+    id: editId || uid(),
+    nome,
+    modo,
+    apr: modo === "informado" ? apr : 0,
+    volume: modo === "volume" ? volume : 0,
+    fee: modo === "volume" ? fee : 0.3,
+    tvl: tvl || 0
+  };
+  const meta = pendingImport || (anterior && anterior.fonte ? {
+    fonte: anterior.fonte, endereco: anterior.endereco, rede: anterior.rede,
+    dex: anterior.dex, preco: anterior.preco, consultadoEm: anterior.consultadoEm, url: anterior.url
+  } : null);
+  if (meta) Object.assign(pool, meta);
+  if (editId) {
+    pools = pools.map(p => p.id === editId ? pool : p);
+    setStatus("Pool atualizada.");
+  } else {
+    pools.push(pool);
+    setStatus("Pool adicionada.");
+  }
+  selectedId = pool.id;
+  salvar();
+  limparForm();
+  renderPools();
+  simular(false);
+});
+
+function renderPools() {
+  const list = $("poolList");
+  list.innerHTML = "";
+  if (!pools.length) {
+    const div = document.createElement("div");
+    div.className = "empty";
+    div.textContent = "Nenhuma pool cadastrada. Adicione a primeira no formulário acima.";
+    list.appendChild(div);
+    return;
+  }
+  pools.forEach((pool, i) => {
+    const apr = aprDaPool(pool);
+    const wrap = document.createElement("div");
+    wrap.className = "pool";
+    wrap.setAttribute("role", "button");
+    wrap.setAttribute("tabindex", "0");
+    wrap.setAttribute("aria-pressed", selectedId === pool.id ? "true" : "false");
+    wrap.setAttribute("aria-label", "Selecionar pool " + pool.nome);
+    const top = document.createElement("div");
+    top.className = "pool-top";
+    const name = document.createElement("span");
+    name.className = "pool-name";
+    name.textContent = String(i + 1).padStart(2, "0") + " " + pool.nome;
+    const aprEl = document.createElement("span");
+    aprEl.className = "pool-apr";
+    aprEl.textContent = fmtNum.format(apr) + "% APR";
+    top.append(name, aprEl);
+    const meta = document.createElement("div");
+    meta.className = "pool-meta";
+    const bits = [];
+    bits.push(pool.modo === "volume" ? "APR pelo volume" : "APR informado");
+    if (pool.tvl > 0) bits.push("TVL " + fmtUSD.format(pool.tvl));
+    if (pool.modo === "volume") {
+      bits.push("Volume/dia " + fmtUSD.format(pool.volume));
+      bits.push("Taxa " + fmtNum.format(pool.fee) + "%");
+    }
+    if (pool.fonte) bits.push("Fonte " + pool.fonte);
+    if (pool.rede) bits.push("Rede " + nomeRede(pool));
+    if (pool.dex) bits.push("DEX " + pool.dex);
+    if (pool.preco) bits.push("Preço " + fmtUSD.format(pool.preco));
+    if (pool.consultadoEm) bits.push("Consulta " + new Date(pool.consultadoEm).toLocaleString("pt-BR"));
+    meta.textContent = bits.join("   ");
+    const actions = document.createElement("div");
+    actions.className = "pool-actions";
+    const mk = (label, fn) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "textlink";
+      b.textContent = label;
+      b.addEventListener("click", e => { e.stopPropagation(); fn(b); });
+      return b;
+    };
+    if (pool.fonte && pool.endereco) {
+      actions.append(mk("Atualizar dados", btn => atualizarPool(pool, btn)));
+    }
+    actions.append(
+      mk("Editar", () => editar(pool)),
+      mk("Duplicar", () => {
+        const copia = Object.assign({}, pool, { id: uid(), nome: pool.nome + " copia" });
+        pools.push(copia);
+        selectedId = copia.id;
+        salvar(); renderPools(); simular(false);
+        setStatus("Pool duplicada.");
+      }),
+      mk("Remover", btn => {
+        if (btn.dataset.armed) {
+          pools = pools.filter(p => p.id !== pool.id);
+          if (selectedId === pool.id) selectedId = pools.length ? pools[0].id : null;
+          salvar(); renderPools(); simular(false);
+          setStatus("Pool removida.");
+        } else {
+          btn.dataset.armed = "1";
+          btn.textContent = "Confirmar remoção";
+          setTimeout(() => { btn.dataset.armed = ""; btn.textContent = "Remover"; }, 4000);
         }
-        tableHtml += `</tbody></table><canvas id="chart-${idSafe}" height="220"></canvas>`;
-        content.innerHTML = tableHtml;
+      })
+    );
+    wrap.append(top, meta, actions);
+    const selecionar = () => {
+      selectedId = pool.id;
+      renderPools();
+      atualizarParticulas();
+    };
+    wrap.addEventListener("click", selecionar);
+    wrap.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selecionar(); }
+    });
+    list.appendChild(wrap);
+  });
+  atualizarParticulas();
+}
+function editar(pool) {
+  editId = pool.id;
+  selectedId = pool.id;
+  $("nome").value = pool.nome;
+  setModo(pool.modo);
+  $("apr").value = pool.modo === "informado" ? String(pool.apr) : "";
+  $("volume").value = pool.volume || "";
+  $("fee").value = String(pool.fee);
+  $("tvl").value = pool.tvl || "";
+  pendingImport = null;
+  $("feeWarn").hidden = !pool.fonte;
+  $("formTitle").textContent = "Editar pool";
+  $("savePool").textContent = "Salvar pool";
+  $("cancelEdit").hidden = false;
+  $("simulador").scrollIntoView({ behavior: "smooth" });
+  $("nome").focus();
+}
+$("clearAll").addEventListener("click", () => {
+  if (!pools.length) { setStatus("Não há pool para limpar."); return; }
+  if (!clearArmed) {
+    clearArmed = true;
+    $("clearAll").textContent = "Confirmar limpeza";
+    setTimeout(() => { clearArmed = false; $("clearAll").textContent = "Limpar pools"; }, 4000);
+    return;
+  }
+  pools = [];
+  selectedId = null;
+  clearArmed = false;
+  $("clearAll").textContent = "Limpar pools";
+  salvar(); renderPools(); simular(false);
+  setStatus("Pools removidas.");
+});
 
-        // Chart
-        const ctx = document.getElementById(`chart-${idSafe}`).getContext('2d');
-        // ensure numeric arrays are numbers
-        new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels: mesesLabels,
-            datasets: [
-              { label: 'Saldo (USD)', data: saldoUSDs, borderColor: '#22d3ee', backgroundColor: 'rgba(34,211,238,0.06)', fill:true, tension:0.25, pointRadius:2 },
-              { label: 'Saldo (BRL)', data: saldoBRLs, borderColor: '#facc15', backgroundColor: 'rgba(250,204,21,0.06)', fill:true, tension:0.25, pointRadius:2 }
-            ]
-          },
-          options: {
-            plugins: { legend:{ labels:{ color: '#f1f5f9' } } },
-            scales: {
-              x:{ ticks:{ color:'#dbeafe' } }, y:{ ticks:{ color:'#dbeafe' } }
-            },
-            maintainAspectRatio:false
-          }
+function lerConfig() {
+  const cfg = {
+    capital: parseNum($("capital").value),
+    aporte: parseNum($("aporte").value),
+    meses: Math.round(parseNum($("meses").value)),
+    cotacao: parseNum($("cotacao").value),
+    gas: parseNum($("gas").value),
+    variacao: parseNum($("variacao").value),
+    reinvestir: $("reinvestir").checked
+  };
+  const ok = cfg.capital >= 0 && cfg.aporte >= 0 && cfg.meses >= 1 && cfg.meses <= 240 &&
+    cfg.cotacao > 0 && cfg.gas >= 0 && cfg.variacao > -100;
+  $("errConfig").classList.toggle("on", !ok);
+  return ok ? cfg : null;
+}
+function simularPool(pool, cfg) {
+  const apr = aprDaPool(pool) / 100;
+  const diasMes = 365 / 12;
+  const fatorMes = Math.pow(1 + apr / 365, diasMes);
+  let saldo = cfg.capital / cfg.cotacao;
+  let aportadoUSD = cfg.capital / cfg.cotacao;
+  let jurosTotal = 0;
+  let gasTotal = 0;
+  let jurosParado = 0;
+  const linhas = [];
+  for (let mes = 1; mes <= cfg.meses; mes++) {
+    const aporteUSD = cfg.aporte / cfg.cotacao;
+    saldo += aporteUSD;
+    aportadoUSD += aporteUSD;
+    const base = cfg.reinvestir ? saldo : aportadoUSD;
+    const juros = base * (fatorMes - 1);
+    jurosTotal += juros;
+    if (cfg.reinvestir) saldo += juros;
+    else jurosParado += juros;
+    const gasUSD = cfg.gas / cfg.cotacao;
+    const gasPago = Math.min(gasUSD, cfg.reinvestir ? saldo : saldo + jurosParado);
+    gasTotal += gasPago;
+    if (cfg.reinvestir) saldo -= gasPago;
+    else {
+      const doJuros = Math.min(gasPago, jurosParado);
+      jurosParado -= doJuros;
+      saldo -= (gasPago - doJuros);
+    }
+    if (saldo < 0) saldo = 0;
+    const totalMes = saldo + (cfg.reinvestir ? 0 : jurosParado);
+    linhas.push({ mes, aporteUSD, juros, gasUSD: gasPago, saldoUSD: totalMes, saldoBRL: totalMes * cfg.cotacao });
+  }
+  const saldoSemIL = saldo + (cfg.reinvestir ? 0 : jurosParado);
+  const r = 1 + cfg.variacao / 100;
+  const il = r > 0 ? (2 * Math.sqrt(r) / (1 + r)) - 1 : 0;
+  const saldoFinal = saldoSemIL * (1 + il);
+  const aportadoBRL = cfg.capital + cfg.aporte * cfg.meses;
+  const apy = cfg.reinvestir ? (Math.pow(1 + apr / 365, 365) - 1) * 100 : apr * 100;
+  return {
+    pool, apr: apr * 100, apy, il: il * 100, linhas,
+    saldoFinalUSD: saldoFinal,
+    saldoFinalBRL: saldoFinal * cfg.cotacao,
+    saldoSemILBRL: saldoSemIL * cfg.cotacao,
+    aportadoBRL,
+    jurosBRL: jurosTotal * cfg.cotacao,
+    gasBRL: gasTotal * cfg.cotacao,
+    retorno: aportadoBRL > 0 ? ((saldoFinal * cfg.cotacao) / aportadoBRL - 1) * 100 : 0
+  };
+}
+function simular(rolar) {
+  const box = $("results");
+  if (!pools.length) {
+    lastResults = [];
+    $("exportActions").hidden = true;
+    box.innerHTML = "";
+    const div = document.createElement("div");
+    div.className = "empty";
+    div.textContent = "Adicione uma pool e toque em simular. O ranking aparece aqui, do maior saldo final para o menor.";
+    box.appendChild(div);
+    return;
+  }
+  const cfg = lerConfig();
+  if (!cfg) return;
+  lastResults = pools.map(p => simularPool(p, cfg)).sort((a, b) => b.saldoFinalBRL - a.saldoFinalBRL);
+  box.innerHTML = "";
+  const rank = document.createElement("div");
+  rank.className = "rank";
+  lastResults.forEach((res, i) => {
+    const card = document.createElement("article");
+    card.className = "rank-card" + (i === 0 ? " first" : "");
+    const top = document.createElement("div");
+    top.className = "rank-top";
+    const pos = document.createElement("span");
+    pos.className = "rank-pos";
+    pos.textContent = String(i + 1).padStart(2, "0") + (i === 0 ? " / Maior saldo" : "");
+    const aprEl = document.createElement("span");
+    aprEl.className = "pool-apr";
+    aprEl.textContent = fmtNum.format(res.apr) + "% APR";
+    top.append(pos, aprEl);
+    const nome = document.createElement("h3");
+    nome.textContent = res.pool.nome;
+    const big = document.createElement("div");
+    big.className = "big";
+    big.textContent = fmtBRL.format(res.saldoFinalBRL);
+    const sub = document.createElement("div");
+    sub.className = "hint";
+    sub.textContent = fmtUSD.format(res.saldoFinalUSD) + " em " + cfg.meses + " meses";
+    const dl = document.createElement("dl");
+    dl.className = "stats";
+    const stats = [
+      ["Total aportado", fmtBRL.format(res.aportadoBRL)],
+      ["Juros no período", fmtBRL.format(res.jurosBRL)],
+      ["APY efetivo", fmtNum.format(res.apy) + "%"],
+      ["Retorno s/ aportado", fmtNum.format(res.retorno) + "%"],
+      ["Gas pago", fmtBRL.format(res.gasBRL)],
+      ["Perda impermanente", fmtNum.format(res.il) + "%"]
+    ];
+    stats.forEach(([k, v]) => {
+      const cell = document.createElement("div");
+      cell.className = "stat";
+      const dt = document.createElement("dt");
+      dt.textContent = k;
+      const dd = document.createElement("dd");
+      dd.textContent = v;
+      cell.append(dt, dd);
+      dl.appendChild(cell);
+    });
+    card.append(top, nome, big, sub, dl);
+    rank.appendChild(card);
+  });
+  box.appendChild(rank);
+  const chartWrap = document.createElement("div");
+  chartWrap.className = "chart-wrap";
+  const chartHead = document.createElement("div");
+  chartHead.className = "card-head";
+  const chartTitle = document.createElement("h3");
+  chartTitle.textContent = "Saldo mês a mês em R$";
+  const chartNum = document.createElement("span");
+  chartNum.className = "num";
+  chartNum.textContent = "Gráfico";
+  chartHead.append(chartTitle, chartNum);
+  const canvas = document.createElement("canvas");
+  canvas.id = "chart";
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "Gráfico de linhas com o saldo mensal de cada pool em reais");
+  const legend = document.createElement("div");
+  legend.className = "legend";
+  lastResults.forEach((res, i) => {
+    const item = document.createElement("span");
+    const sw = document.createElement("i");
+    sw.style.background = cores[i % cores.length];
+    item.append(sw, document.createTextNode(res.pool.nome));
+    legend.appendChild(item);
+  });
+  chartWrap.append(chartHead, canvas, legend);
+  box.appendChild(chartWrap);
+  desenharGrafico(canvas, cfg);
+  lastResults.forEach(res => {
+    const det = document.createElement("details");
+    const sum = document.createElement("summary");
+    sum.textContent = "Tabela mensal - " + res.pool.nome;
+    const scroll = document.createElement("div");
+    scroll.className = "table-scroll";
+    const table = document.createElement("table");
+    const thead = document.createElement("thead");
+    thead.innerHTML = "<tr><th>Mês</th><th>Aporte USD</th><th>Juros USD</th><th>Gas USD</th><th>Saldo USD</th><th>Saldo R$</th></tr>";
+    const tbody = document.createElement("tbody");
+    res.linhas.forEach(l => {
+      const tr = document.createElement("tr");
+      [l.mes, fmtNum.format(l.aporteUSD), fmtNum.format(l.juros), fmtNum.format(l.gasUSD), fmtNum.format(l.saldoUSD), fmtNum.format(l.saldoBRL)]
+        .forEach(v => {
+          const td = document.createElement("td");
+          td.textContent = v;
+          tr.appendChild(td);
         });
+      tbody.appendChild(tr);
+    });
+    table.append(thead, tbody);
+    scroll.appendChild(table);
+    det.append(sum, scroll);
+    box.appendChild(det);
+  });
+  $("exportActions").hidden = false;
+  if (rolar) $("resultados").scrollIntoView({ behavior: "smooth" });
+}
+function desenharGrafico(canvas, cfg) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = canvas.clientWidth || 320;
+  const h = canvas.clientHeight || 300;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const padL = 8, padR = 8, padT = 18, padB = 26;
+  const maxY = Math.max(...lastResults.flatMap(r => r.linhas.map(l => l.saldoBRL)), 1);
+  ctx.strokeStyle = "rgba(238,240,241,.14)";
+  ctx.fillStyle = "#9aa1a6";
+  ctx.font = "11px IBM Plex Mono, monospace";
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (h - padT - padB) * i / 4;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(w - padR, y);
+    ctx.stroke();
+    const val = maxY * (1 - i / 4);
+    ctx.fillText("R$ " + fmtNum.format(val), padL + 2, y - 4);
+  }
+  ctx.fillText("Mês 1", padL, h - 8);
+  const fim = "Mês " + cfg.meses;
+  ctx.fillText(fim, w - padR - ctx.measureText(fim).width, h - 8);
+  lastResults.forEach((res, i) => {
+    ctx.strokeStyle = cores[i % cores.length];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    res.linhas.forEach((l, j) => {
+      const x = padL + (w - padL - padR) * (cfg.meses === 1 ? 1 : j / (cfg.meses - 1));
+      const y = padT + (h - padT - padB) * (1 - l.saldoBRL / maxY);
+      if (j === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+  });
+}
 
-        // collapsible behavior
-        const headerEl = document.getElementById(`header-${idSafe}`);
-        headerEl.addEventListener('click', () => {
-          const c = document.getElementById(`content-${idSafe}`);
-          const isHidden = c.style.display === 'none' || c.style.display === '';
-          c.style.display = isHidden ? 'block' : 'none';
-          headerEl.querySelector('small:last-child').textContent = isHidden ? 'ocultar' : (pool.tvl?('TVL: $'+Number(pool.tvl).toLocaleString()):'TVL: N/A');
-        });
+function cacheGet(chave) {
+  try {
+    const item = JSON.parse(localStorage.getItem(chave) || "null");
+    if (item && Date.now() - item.em < 5 * 60 * 1000) return item.dados;
+  } catch (e) { return null; }
+  return null;
+}
+function cacheSet(chave, dados) {
+  try { localStorage.setItem(chave, JSON.stringify({ em: Date.now(), dados })); } catch (e) { return; }
+}
+async function fetchJson(url, opcoes) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 12000);
+  try {
+    const res = await fetch(url, Object.assign({}, opcoes || {}, { signal: ctrl.signal }));
+    if (res.status === 429) {
+      const err = new Error("limite");
+      err.code = 429;
+      throw err;
+    }
+    if (!res.ok) throw new Error("http " + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+function normalizarDex(p) {
+  return {
+    fonte: "DexScreener",
+    nome: (p.baseToken && p.baseToken.symbol || "?") + " / " + (p.quoteToken && p.quoteToken.symbol || "?"),
+    rede: p.chainId || "",
+    dex: p.dexId || "",
+    endereco: p.pairAddress || "",
+    preco: Number(p.priceUsd || 0),
+    liquidez: Number(p.liquidity && p.liquidity.usd || 0),
+    volume: Number(p.volume && p.volume.h24 || 0),
+    volume6h: Number(p.volume && p.volume.h6 || 0),
+    url: p.url || ""
+  };
+}
+function normalizarGecko(item) {
+  const a = item.attributes || {};
+  const rel = item.relationships || {};
+  const rede = String(item.id || "").split("_")[0] || "";
+  return {
+    fonte: "GeckoTerminal",
+    nome: a.name || "Pool",
+    rede,
+    dex: rel.dex && rel.dex.data && rel.dex.data.id || "",
+    endereco: a.address || "",
+    preco: Number(a.base_token_price_usd || 0),
+    liquidez: Number(a.reserve_in_usd || 0),
+    volume: Number(a.volume_usd && a.volume_usd.h24 || 0),
+    volume6h: Number(a.volume_usd && a.volume_usd.h6 || 0),
+    url: ""
+  };
+}
+async function buscarDex(q) {
+  const dados = await fetchJson("https://api.dexscreener.com/latest/dex/search?q=" + encodeURIComponent(q));
+  return (dados.pairs || []).map(normalizarDex);
+}
+async function buscarGecko(q, filtro) {
+  const redeGecko = filtro && redes[filtro] ? redes[filtro].gecko[0] : "";
+  const url = "https://api.geckoterminal.com/api/v2/search/pools?query=" + encodeURIComponent(q) + (redeGecko ? "&network=" + encodeURIComponent(redeGecko) : "");
+  const dados = await fetchJson(url, {
+    headers: { "Accept": "application/json;version=20230302" }
+  });
+  return (dados.data || []).map(normalizarGecko);
+}
+const redes = {
+  ethereum: { nome: "Ethereum", dex: ["ethereum"], gecko: ["eth"] },
+  base: { nome: "Base", dex: ["base"], gecko: ["base"] },
+  arbitrum: { nome: "Arbitrum", dex: ["arbitrum"], gecko: ["arbitrum"] },
+  polygon: { nome: "Polygon", dex: ["polygon"], gecko: ["polygon_pos", "polygon"] },
+  bsc: { nome: "BNB Chain", dex: ["bsc"], gecko: ["bsc"] },
+  solana: { nome: "Solana", dex: ["solana"], gecko: ["solana"] },
+  optimism: { nome: "Optimism", dex: ["optimism"], gecko: ["optimism"] },
+  avalanche: { nome: "Avalanche", dex: ["avalanche"], gecko: ["avax"] },
+  linea: { nome: "Linea", dex: ["linea"], gecko: ["linea"] },
+  scroll: { nome: "Scroll", dex: ["scroll"], gecko: ["scroll"] },
+  zksync: { nome: "zkSync", dex: ["zksync"], gecko: ["zksync"] },
+  blast: { nome: "Blast", dex: ["blast"], gecko: ["blast"] },
+  mantle: { nome: "Mantle", dex: ["mantle"], gecko: ["mantle"] },
+  berachain: { nome: "Berachain", dex: ["berachain", "bera"], gecko: ["berachain"] },
+  sonic: { nome: "Sonic", dex: ["sonic"], gecko: ["sonic"] },
+  unichain: { nome: "Unichain", dex: ["unichain"], gecko: ["unichain"] },
+  worldchain: { nome: "World Chain", dex: ["worldchain", "world-chain"], gecko: ["world-chain", "worldchain"] },
+  sui: { nome: "Sui", dex: ["sui"], gecko: ["sui-network", "sui"] },
+  aptos: { nome: "Aptos", dex: ["aptos"], gecko: ["aptos"] },
+  ton: { nome: "TON", dex: ["ton"], gecko: ["ton"] },
+  tron: { nome: "Tron", dex: ["tron"], gecko: ["tron"] },
+  hyperliquid: { nome: "Hyperliquid", dex: ["hyperliquid", "hyperevm"], gecko: ["hyperevm", "hyperliquid"] }
+};
+function nomeRede(item) {
+  const chave = Object.keys(redes).find(k => redes[k].dex.includes(item.rede) || redes[k].gecko.includes(item.rede));
+  return chave ? redes[chave].nome : item.rede;
+}
+function naRede(item, filtro) {
+  if (!filtro) return true;
+  const r = redes[filtro];
+  return !!r && (r.dex.includes(item.rede) || r.gecko.includes(item.rede));
+}
+function taxaSugerida(item) {
+  const dex = String(item.dex || "").toLowerCase();
+  if (dex.includes("curve")) return 0.04;
+  if (dex.includes("pancake")) return 0.25;
+  return 0.3;
+}
+function importar(item) {
+  editId = null;
+  pendingImport = {
+    fonte: item.fonte,
+    endereco: item.endereco,
+    rede: item.rede,
+    dex: item.dex,
+    preco: item.preco,
+    consultadoEm: new Date().toISOString(),
+    url: item.url
+  };
+  $("nome").value = (item.nome + " " + nomeRede(item) + " " + item.dex).trim().slice(0, 60);
+  setModo("volume");
+  $("volume").value = item.volume ? String(Math.round(item.volume)) : "";
+  $("fee").value = String(taxaSugerida(item));
+  $("tvl").value = item.liquidez ? String(Math.round(item.liquidez)) : "";
+  $("feeWarn").hidden = false;
+  $("formTitle").textContent = "Pool importada";
+  $("savePool").textContent = "Adicionar pool";
+  $("cancelEdit").hidden = false;
+  setStatus("Dados de " + item.fonte + " preenchidos. Confira a taxa e adicione a pool.");
+  $("simulador").scrollIntoView({ behavior: "smooth" });
+  $("fee").focus();
+}
+function renderResultados(itens, fonteUsada) {
+  const box = $("searchResults");
+  box.innerHTML = "";
+  if (!itens.length) {
+    const div = document.createElement("div");
+    div.className = "empty";
+    div.textContent = "Nenhuma pool com liquidez acima do filtro. Baixe a liquidez mínima ou tente outro termo.";
+    box.appendChild(div);
+    return;
+  }
+  itens.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "result";
+    const left = document.createElement("div");
+    const top = document.createElement("div");
+    top.className = "result-top";
+    const nome = document.createElement("span");
+    nome.className = "result-name";
+    nome.textContent = item.nome;
+    const badge = document.createElement("span");
+    badge.className = "badge";
+    badge.textContent = item.fonte;
+    top.append(nome, badge);
+    const meta = document.createElement("div");
+    meta.className = "result-meta";
+    meta.textContent = [
+      nomeRede(item), item.dex,
+      "Liquidez " + fmtUSD.format(item.liquidez),
+      "Volume 24h " + fmtUSD.format(item.volume),
+      item.preco ? "Preço " + fmtUSD.format(item.preco) : ""
+    ].filter(Boolean).join("   ");
+    left.append(top, meta);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn small";
+    btn.textContent = "Importar";
+    btn.addEventListener("click", () => importar(item));
+    card.append(left, btn);
+    box.appendChild(card);
+  });
+  $("searchStatus").textContent = itens.length + " pools via " + fonteUsada + ", ordenadas por liquidez.";
+}
+async function buscarPools() {
+  const q = $("busca").value.trim();
+  const liqMin = Math.max(0, parseNum($("liqMin").value) || 0);
+  if (q.length < 2) {
+    $("searchStatus").textContent = "Digite pelo menos 2 caracteres.";
+    return;
+  }
+  const filtroRede = $("rede").value;
+  const seq = ++searchSeq;
+  const chave = "busca_pool_" + q.toLowerCase() + "_" + (filtroRede || "todas");
+  const cache = cacheGet(chave);
+  if (cache) {
+    const filtrados = cache.filter(i => i.liquidez >= liqMin).sort((a, b) => b.liquidez - a.liquidez).slice(0, 12);
+    renderResultados(filtrados, filtrados.length ? filtrados[0].fonte + " cache" : "cache");
+    return;
+  }
+  $("searchBtn").disabled = true;
+  $("searchStatus").textContent = "Buscando no DexScreener...";
+  let itens = [];
+  let aviso = "";
+  try {
+    itens = (await buscarDex(q)).filter(i => naRede(i, filtroRede));
+  } catch (e) {
+    aviso = e.code === 429 ? "DexScreener no limite de pedidos. Tentando GeckoTerminal." : "DexScreener falhou. Tentando GeckoTerminal.";
+  }
+  if (!itens.length) {
+    if (aviso) $("searchStatus").textContent = aviso;
+    try {
+      itens = (await buscarGecko(q, filtroRede)).filter(i => naRede(i, filtroRede));
+    } catch (e) {
+      if (seq !== searchSeq) return;
+      $("searchBtn").disabled = false;
+      $("searchStatus").textContent = e.code === 429
+        ? "Limite de pedidos atingido nas fontes. Espere cerca de 1 minuto e tente de novo."
+        : "Busca falhou nas duas fontes. Confira a conexão e tente de novo.";
+      return;
+    }
+  }
+  if (seq !== searchSeq) return;
+  $("searchBtn").disabled = false;
+  itens = itens.filter(i => i.liquidez > 0).sort((a, b) => b.liquidez - a.liquidez);
+  cacheSet(chave, itens);
+  renderResultados(itens.filter(i => i.liquidez >= liqMin).slice(0, 12), itens.length ? itens[0].fonte : "busca");
+}
+$("searchForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  buscarPools();
+});
+$("rede").addEventListener("change", () => {
+  if ($("busca").value.trim().length >= 2) buscarPools();
+});
+$("busca").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  if ($("busca").value.trim().length >= 3) searchTimer = setTimeout(buscarPools, 700);
+});
+async function atualizarPool(pool, btn) {
+  btn.disabled = true;
+  btn.textContent = "Atualizando...";
+  try {
+    let item = null;
+    if (pool.fonte === "DexScreener" && pool.rede) {
+      const dados = await fetchJson("https://api.dexscreener.com/latest/dex/pairs/" + encodeURIComponent(pool.rede) + "/" + encodeURIComponent(pool.endereco));
+      const par = (dados.pairs || [])[0] || dados.pair;
+      if (par) item = normalizarDex(par);
+    } else if (pool.rede) {
+      const dados = await fetchJson("https://api.geckoterminal.com/api/v2/networks/" + encodeURIComponent(pool.rede) + "/pools/" + encodeURIComponent(pool.endereco), {
+        headers: { "Accept": "application/json;version=20230302" }
+      });
+      if (dados.data) item = normalizarGecko(dados.data);
+    }
+    if (!item) throw new Error("vazio");
+    pool.tvl = item.liquidez;
+    pool.volume = item.volume;
+    pool.preco = item.preco;
+    pool.consultadoEm = new Date().toISOString();
+    if (pool.modo !== "volume") pool.modo = "volume";
+    salvar();
+    renderPools();
+    simular(false);
+    setStatus("Dados atualizados via " + pool.fonte + ".");
+  } catch (e) {
+    setStatus(e.code === 429 ? "Limite de pedidos. Espere cerca de 1 minuto." : "Não foi possível atualizar agora.");
+    btn.disabled = false;
+    btn.textContent = "Atualizar dados";
+  }
+}
+$("updateFx").addEventListener("click", async () => {
+  $("fxStatus").textContent = "Buscando cotação...";
+  try {
+    const dados = await fetchJson("https://economia.awesomeapi.com.br/json/last/USD-BRL");
+    const bid = Number(dados.USDBRL && dados.USDBRL.bid);
+    if (!(bid > 0)) throw new Error("vazio");
+    $("cotacao").value = bid.toFixed(4);
+    $("fxStatus").textContent = "Cotação atualizada. Você pode editar o valor.";
+    simular(false);
+  } catch (e) {
+    $("fxStatus").textContent = "Não foi possível atualizar. Mantenha o valor manual.";
+  }
+});
 
-        // SEO dinâmico por última pool simulada
-        document.title = `Simulação: ${pool.nome} | Simulador DeFi — João Vitor Samora Lopes`;
-        const descMeta = document.querySelector('meta[name="description"]');
-        if(descMeta){
-          descMeta.setAttribute('content', `Simulação da pool ${pool.nome} (APR ${(pool.apr*100).toFixed(2)}%). Projeção de rendimentos em USD e BRL por ${meses} meses.`);
-        }
-      }); // end pools.forEach
-    }); // end simular
+$("configForm").addEventListener("submit", ev => {
+  ev.preventDefault();
+  if (!pools.length) { setStatus("Adicione uma pool antes de simular."); return; }
+  simular(true);
+});
+["capital", "aporte", "meses", "cotacao", "gas", "variacao", "reinvestir"].forEach(id => {
+  $(id).addEventListener("change", () => simular(false));
+});
+$("exportCsv").addEventListener("click", () => {
+  if (!lastResults.length) return;
+  const rows = [["pool", "mes", "aporte_usd", "juros_usd", "gas_usd", "saldo_usd", "saldo_brl"]];
+  lastResults.forEach(res => {
+    res.linhas.forEach(l => {
+      rows.push([res.pool.nome, l.mes, l.aporteUSD.toFixed(2), l.juros.toFixed(2), l.gasUSD.toFixed(2), l.saldoUSD.toFixed(2), l.saldoBRL.toFixed(2)]);
+    });
+  });
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\n");
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "simulacao-pool-liquidez.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  setStatus("CSV exportado.");
+});
+$("copySummary").addEventListener("click", async () => {
+  if (!lastResults.length) return;
+  const texto = lastResults.map((res, i) =>
+    (i + 1) + ". " + res.pool.nome + " - saldo " + fmtBRL.format(res.saldoFinalBRL) +
+    ", aportado " + fmtBRL.format(res.aportadoBRL) +
+    ", juros " + fmtBRL.format(res.jurosBRL) +
+    ", APR " + fmtNum.format(res.apr) + "%"
+  ).join("\n");
+  try {
+    await navigator.clipboard.writeText(texto);
+    setStatus("Resumo copiado.");
+  } catch (e) {
+    setStatus("Não foi possível copiar neste navegador.");
+  }
+});
 
-    // init
-    atualizarLista();
-  </script>
+const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let particles = [];
+let particleTarget = 90;
+let particleSpeed = 1;
+let paused = reduced;
+let rafId = null;
+function atualizarParticulas() {
+  const pool = pools.find(p => p.id === selectedId) || pools[0];
+  if (pool) {
+    const apr = aprDaPool(pool);
+    const tvlBoost = pool.tvl > 0 ? Math.min(90, Math.log10(pool.tvl) * 12) : 0;
+    particleTarget = Math.round(55 + Math.min(120, apr * 2.2) + tvlBoost);
+    particleSpeed = 0.6 + Math.min(1.8, apr / 45);
+    $("heroHud").textContent = pool.nome + " / " + fmtNum.format(apr) + "% APR";
+  } else {
+    particleTarget = 90;
+    particleSpeed = 1;
+    $("heroHud").textContent = "Núcleo da pool";
+  }
+}
+function initParticles() {
+  const canvas = $("particles");
+  const hero = canvas.parentElement;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+  const w = hero.clientWidth;
+  const h = hero.clientHeight;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (!particles.length) {
+    for (let i = 0; i < 220; i++) {
+      particles.push({
+        a: Math.random() * Math.PI * 2,
+        r: Math.pow(Math.random(), 0.6),
+        s: 0.25 + Math.random() * 0.9,
+        size: Math.random() < 0.12 ? 2.2 : 1.2,
+        lilac: Math.random() < 0.55
+      });
+    }
+  }
+  let t = 0;
+  function frame() {
+    t += 0.004 * particleSpeed;
+    ctx.clearRect(0, 0, w, h);
+    const cx = w * 0.68;
+    const cy = h * 0.38;
+    const maxR = Math.min(w, h) * 0.46;
+    const n = Math.min(particleTarget, particles.length);
+    for (let i = 0; i < n; i++) {
+      const p = particles[i];
+      const ang = p.a + t * p.s;
+      const rr = p.r * maxR * (1 + 0.05 * Math.sin(t * 3 + p.a));
+      const x = cx + Math.cos(ang) * rr * 1.25;
+      const y = cy + Math.sin(ang) * rr * 0.72;
+      ctx.fillStyle = p.lilac ? "rgba(185,167,230,.85)" : "rgba(238,240,241,.75)";
+      ctx.fillRect(x, y, p.size, p.size);
+    }
+    ctx.strokeStyle = "rgba(238,240,241,.18)";
+    ctx.beginPath();
+    ctx.arc(cx, cy, maxR * 0.34, 0, Math.PI * 2);
+    ctx.stroke();
+    if (!paused) rafId = requestAnimationFrame(frame);
+  }
+  if (rafId) cancelAnimationFrame(rafId);
+  frame();
+  $("pauseParticles").textContent = paused ? "Retomar partículas" : "Pausar partículas";
+}
+$("pauseParticles").addEventListener("click", () => {
+  paused = !paused;
+  initParticles();
+});
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    initParticles();
+    if (lastResults.length) simular(false);
+  }, 220);
+});
+if (pools.length && !selectedId) selectedId = pools[0].id;
+setModo("informado");
+renderPools();
+simular(false);
+initParticles();
+</script>
 </body>
 </html>
