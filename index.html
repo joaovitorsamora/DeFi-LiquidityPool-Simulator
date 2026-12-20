@@ -263,6 +263,11 @@ input[aria-invalid="true"]{border-color:var(--rose)}
   text-transform:uppercase;
 }
 .segmented button[aria-pressed="true"]{background:#f2f3f3;color:#050607}
+.segmented.three{grid-template-columns:repeat(3,1fr)}
+.yield-filters{display:grid;gap:12px}
+.preset-row{display:grid;gap:8px}
+.badge.risk{color:var(--amber);border-color:rgba(227,192,127,.65)}
+.result-apr{font-family:var(--mono);color:var(--lilac);white-space:nowrap}
 .switch-row{
   display:flex;
   justify-content:space-between;
@@ -418,7 +423,18 @@ select{width:100%;min-height:48px;background:rgba(5,6,7,.72);border:1px solid va
 .badge{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--lilac);border:1px solid rgba(185,167,230,.55);padding:4px 8px;white-space:nowrap}
 .result-meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--mono);font-size:12px;color:var(--muted)}
 .warn{color:var(--amber)}
-@media (min-width:760px){.search-row{grid-template-columns:1fr 190px 190px auto;align-items:end}.result{grid-template-columns:1fr auto;align-items:center}}
+.result-actions{display:flex;flex-wrap:wrap;gap:10px}
+.compare-summary{display:grid;gap:12px;margin-bottom:14px}
+.compare-card{background:var(--panel);border:1px solid var(--line);padding:16px}
+.compare-card .hud{display:block;margin-bottom:8px}
+.compare-card strong{font-size:19px;font-style:italic;text-transform:uppercase;overflow-wrap:anywhere}
+.compare-check{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.compare-check input{width:22px;height:22px;accent-color:#b9a7e6}
+.best{display:inline-block;margin-left:8px;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#050607;background:var(--lilac);padding:2px 7px;vertical-align:middle}
+td.best-cell{color:var(--lilac)}
+#chartComparador{width:100%;height:300px;display:block}
+@media (min-width:760px){.compare-summary{grid-template-columns:repeat(4,1fr)}#chartComparador{height:360px}}
+@media (min-width:760px){.search-row{grid-template-columns:1fr 190px 190px auto;align-items:end}.yield-row{grid-template-columns:repeat(5,1fr)}.result{grid-template-columns:1fr auto;align-items:center}}
 @media (min-width:760px){
   .topbar,.hero,.section,footer{padding-left:40px;padding-right:40px}
   .topbar .mid{display:block}
@@ -470,8 +486,15 @@ select{width:100%;min-height:48px;background:rgba(5,6,7,.72);border:1px solid va
       <span class="num">01</span>
     </div>
     <form id="searchForm" novalidate>
+      <div class="field">
+        <label id="buscaModoLabel">Modo de busca</label>
+        <div class="segmented" role="group" aria-labelledby="buscaModoLabel">
+          <button type="button" id="buscaNome" aria-pressed="true">Buscar por nome</button>
+          <button type="button" id="buscaYield" aria-pressed="false">Melhores rendimentos</button>
+        </div>
+      </div>
       <div class="search-row">
-        <div class="field">
+        <div class="field" id="buscaField">
           <label for="busca">Nome, símbolo ou endereço</label>
           <input id="busca" type="text" maxlength="120" placeholder="ETH/USDC" autocomplete="off">
         </div>
@@ -509,7 +532,45 @@ select{width:100%;min-height:48px;background:rgba(5,6,7,.72);border:1px solid va
         </div>
         <button class="btn" type="submit" id="searchBtn">Buscar</button>
       </div>
-      <p class="hint">Padrão todas as redes. Filtro de rede é opcional. Fonte principal DexScreener, reserva GeckoTerminal. Sem chave e sem cadastro.</p>
+      <div class="yield-filters" id="yieldFilters" hidden>
+        <div class="preset-row">
+          <label id="presetLabel">Perfil do filtro</label>
+          <div class="segmented three" role="group" aria-labelledby="presetLabel">
+            <button type="button" id="presetConservador" aria-pressed="false">Conservador</button>
+            <button type="button" id="presetEquilibrado" aria-pressed="true">Equilibrado</button>
+            <button type="button" id="presetAgressivo" aria-pressed="false">Agressivo</button>
+          </div>
+        </div>
+        <div class="search-row yield-row">
+          <div class="field">
+            <label for="volMin">Volume 24h mínimo em USD</label>
+            <input id="volMin" type="number" min="0" step="any" inputmode="decimal" value="50000">
+          </div>
+          <div class="field">
+            <label for="feeAssumida">Taxa assumida em %</label>
+            <input id="feeAssumida" type="number" min="0" max="100" step="0.01" inputmode="decimal" value="0.30">
+          </div>
+          <div class="field">
+            <label for="aprMin">APR estimado mínimo em %</label>
+            <input id="aprMin" type="number" min="0" step="any" inputmode="decimal" value="0">
+          </div>
+          <div class="field">
+            <label for="aprMax">APR estimado máximo em %</label>
+            <input id="aprMax" type="number" min="0" step="any" inputmode="decimal" value="300">
+          </div>
+          <div class="field">
+            <label for="ordenacao">Ordenar por</label>
+            <select id="ordenacao">
+              <option value="apr">APR estimado</option>
+              <option value="volume">Volume 24h</option>
+              <option value="liquidez">Liquidez</option>
+              <option value="relacao">Volume sobre liquidez</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint warn">APR estimado usa volume das últimas 24 horas e taxa assumida, salvo quando a taxa vem no nome da pool. Taxa real varia por pool, principalmente na Uniswap v3. Rendimento de 24 horas não garante rendimento futuro. Pool rasa com volume extremo costuma mostrar APR ilusório.</p>
+      </div>
+      <p class="hint" id="searchHint">Padrão todas as redes. Filtro de rede é opcional. Fonte principal DexScreener, reserva GeckoTerminal. Sem chave e sem cadastro.</p>
       <span class="status" id="searchStatus" role="status" aria-live="polite"></span>
     </form>
     <div class="search-results" id="searchResults"></div>
@@ -636,10 +697,26 @@ select{width:100%;min-height:48px;background:rgba(5,6,7,.72);border:1px solid va
   </div>
 </section>
 
+<section class="section" id="comparador">
+  <div class="section-head">
+    <h2>Comparador</h2>
+    <span class="num">03 / Lado a lado</span>
+  </div>
+  <p class="hint" style="margin:0 0 18px;max-width:820px">Marque 2 ou mais pools para comparar. Capital, aporte, meses, dólar, gas, variação de preço e reinvestimento são os mesmos para todas, então a diferença vem da pool.</p>
+  <div id="compareBox">
+    <div class="empty">Nenhuma pool no comparador. Use Adicionar ao comparador na busca ou marque Comparar numa pool salva.</div>
+  </div>
+  <div class="actions" style="margin-top:16px" id="compareActions" hidden>
+    <button class="btn ghost small" type="button" id="exportCompareCsv">Exportar CSV da comparação</button>
+    <button class="textlink" type="button" id="copyCompareSummary">Copiar resumo comparativo</button>
+    <button class="textlink" type="button" id="clearCompare">Limpar comparação</button>
+  </div>
+</section>
+
 <section class="section" id="resultados">
   <div class="section-head">
     <h2>Resultado</h2>
-    <span class="num">03 / Ranking</span>
+    <span class="num">04 / Ranking</span>
   </div>
   <div id="results">
     <div class="empty">Adicione uma pool e toque em simular. O ranking aparece aqui, do maior saldo final para o menor.</div>
@@ -653,7 +730,7 @@ select{width:100%;min-height:48px;background:rgba(5,6,7,.72);border:1px solid va
 <section class="section">
   <div class="section-head">
     <h2>Como a conta funciona</h2>
-    <span class="num">04 / Método</span>
+    <span class="num">05 / Método</span>
   </div>
   <div class="about">
     <article class="card">
@@ -691,10 +768,15 @@ let modo = "informado";
 let editId = null;
 let selectedId = null;
 let lastResults = [];
+let compareResults = [];
 let clearArmed = false;
 let pendingImport = null;
 let searchTimer = null;
 let searchSeq = 0;
+let buscaModo = "nome";
+let yieldItems = [];
+let yieldFonte = "";
+let yieldTimer = null;
 
 function parseNum(v) {
   if (typeof v !== "string") return NaN;
@@ -798,7 +880,8 @@ $("poolForm").addEventListener("submit", ev => {
   };
   const meta = pendingImport || (anterior && anterior.fonte ? {
     fonte: anterior.fonte, endereco: anterior.endereco, rede: anterior.rede,
-    dex: anterior.dex, preco: anterior.preco, consultadoEm: anterior.consultadoEm, url: anterior.url
+    dex: anterior.dex, preco: anterior.preco, consultadoEm: anterior.consultadoEm, url: anterior.url,
+    aprEstimado: anterior.aprEstimado, taxaAssumida: anterior.taxaAssumida
   } : null);
   if (meta) Object.assign(pool, meta);
   if (editId) {
@@ -855,6 +938,7 @@ function renderPools() {
     if (pool.rede) bits.push("Rede " + nomeRede(pool));
     if (pool.dex) bits.push("DEX " + pool.dex);
     if (pool.preco) bits.push("Preço " + fmtUSD.format(pool.preco));
+    if (pool.aprEstimado) bits.push("APR estimado na consulta " + fmtNum.format(pool.aprEstimado) + "%");
     if (pool.consultadoEm) bits.push("Consulta " + new Date(pool.consultadoEm).toLocaleString("pt-BR"));
     meta.textContent = bits.join("   ");
     const actions = document.createElement("div");
@@ -870,10 +954,25 @@ function renderPools() {
     if (pool.fonte && pool.endereco) {
       actions.append(mk("Atualizar dados", btn => atualizarPool(pool, btn)));
     }
+    const checkLabel = document.createElement("label");
+    checkLabel.className = "compare-check";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = !!pool.comparar;
+    check.setAttribute("aria-label", "Comparar pool " + pool.nome);
+    check.addEventListener("click", e => e.stopPropagation());
+    check.addEventListener("change", () => {
+      pool.comparar = check.checked;
+      salvar();
+      simular(false);
+      setStatus(check.checked ? "Pool adicionada ao comparador." : "Pool removida do comparador.");
+    });
+    checkLabel.append(check, document.createTextNode("Comparar"));
+    actions.append(checkLabel);
     actions.append(
       mk("Editar", () => editar(pool)),
       mk("Duplicar", () => {
-        const copia = Object.assign({}, pool, { id: uid(), nome: pool.nome + " copia" });
+        const copia = Object.assign({}, pool, { id: uid(), nome: pool.nome + " copia", comparar: false });
         pools.push(copia);
         selectedId = copia.id;
         salvar(); renderPools(); simular(false);
@@ -1007,6 +1106,8 @@ function simular(rolar) {
   const box = $("results");
   if (!pools.length) {
     lastResults = [];
+    compareResults = [];
+    renderComparador(null);
     $("exportActions").hidden = true;
     box.innerHTML = "";
     const div = document.createElement("div");
@@ -1017,7 +1118,10 @@ function simular(rolar) {
   }
   const cfg = lerConfig();
   if (!cfg) return;
-  lastResults = pools.map(p => simularPool(p, cfg)).sort((a, b) => b.saldoFinalBRL - a.saldoFinalBRL);
+  const todos = pools.map(p => simularPool(p, cfg));
+  lastResults = todos.slice().sort((a, b) => b.saldoFinalBRL - a.saldoFinalBRL);
+  compareResults = todos.filter(res => res.pool.comparar).sort((a, b) => b.saldoFinalBRL - a.saldoFinalBRL);
+  renderComparador(cfg);
   box.innerHTML = "";
   const rank = document.createElement("div");
   rank.className = "rank";
@@ -1090,7 +1194,7 @@ function simular(rolar) {
   });
   chartWrap.append(chartHead, canvas, legend);
   box.appendChild(chartWrap);
-  desenharGrafico(canvas, cfg);
+  desenharGrafico(canvas, cfg, lastResults);
   lastResults.forEach(res => {
     const det = document.createElement("details");
     const sum = document.createElement("summary");
@@ -1119,7 +1223,7 @@ function simular(rolar) {
   $("exportActions").hidden = false;
   if (rolar) $("resultados").scrollIntoView({ behavior: "smooth" });
 }
-function desenharGrafico(canvas, cfg) {
+function desenharGrafico(canvas, cfg, resultados) {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const w = canvas.clientWidth || 320;
   const h = canvas.clientHeight || 300;
@@ -1128,7 +1232,7 @@ function desenharGrafico(canvas, cfg) {
   const ctx = canvas.getContext("2d");
   ctx.scale(dpr, dpr);
   const padL = 8, padR = 8, padT = 18, padB = 26;
-  const maxY = Math.max(...lastResults.flatMap(r => r.linhas.map(l => l.saldoBRL)), 1);
+  const maxY = Math.max(...resultados.flatMap(r => r.linhas.map(l => l.saldoBRL)), 1);
   ctx.strokeStyle = "rgba(238,240,241,.14)";
   ctx.fillStyle = "#9aa1a6";
   ctx.font = "11px IBM Plex Mono, monospace";
@@ -1144,7 +1248,7 @@ function desenharGrafico(canvas, cfg) {
   ctx.fillText("Mês 1", padL, h - 8);
   const fim = "Mês " + cfg.meses;
   ctx.fillText(fim, w - padR - ctx.measureText(fim).width, h - 8);
-  lastResults.forEach((res, i) => {
+  resultados.forEach((res, i) => {
     ctx.strokeStyle = cores[i % cores.length];
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1158,6 +1262,222 @@ function desenharGrafico(canvas, cfg) {
   });
 }
 
+
+function riscoPool(pool, apr) {
+  const relacao = pool.tvl > 0 && pool.volume > 0 ? pool.volume / pool.tvl : 0;
+  if (!(pool.tvl > 0)) return "Sem dados";
+  if (pool.tvl < 100000 || relacao > 3 || apr > 300) return "Risco alto";
+  if (pool.tvl < 500000 || relacao > 1) return "Conferir";
+  return "Menor risco relativo";
+}
+function metricasComparacao(res) {
+  const pool = res.pool;
+  const relacao = pool.tvl > 0 && pool.volume > 0 ? pool.volume / pool.tvl : 0;
+  return {
+    nome: pool.nome,
+    rede: pool.rede ? nomeRede(pool) : "Manual",
+    dex: pool.dex || "Manual",
+    fonte: pool.fonte || "Manual",
+    tvl: pool.tvl || 0,
+    volume: pool.volume || 0,
+    relacao,
+    taxa: pool.modo === "volume" ? pool.fee : 0,
+    apr: res.apr,
+    apy: res.apy,
+    aportado: res.aportadoBRL,
+    juros: res.jurosBRL,
+    saldoUSD: res.saldoFinalUSD,
+    saldoBRL: res.saldoFinalBRL,
+    retorno: res.retorno,
+    il: res.il,
+    gas: res.gasBRL,
+    risco: riscoPool(pool, res.apr)
+  };
+}
+function renderComparador(cfg) {
+  const box = $("compareBox");
+  box.innerHTML = "";
+  $("compareActions").hidden = !compareResults.length;
+  if (!compareResults.length) {
+    const div = document.createElement("div");
+    div.className = "empty";
+    div.textContent = pools.length
+      ? "Nenhuma pool marcada. Marque Comparar em 2 ou mais pools salvas, ou use Adicionar ao comparador na busca."
+      : "Nenhuma pool no comparador. Use Adicionar ao comparador na busca ou marque Comparar numa pool salva.";
+    box.appendChild(div);
+    return;
+  }
+  const linhas = compareResults.map(res => ({ res, m: metricasComparacao(res) }));
+  const melhorPor = chave => linhas.reduce((a, b) => b.m[chave] > a.m[chave] ? b : a, linhas[0]);
+  const resumo = document.createElement("div");
+  resumo.className = "compare-summary";
+  [
+    ["Melhor rendimento", melhorPor("apr"), m => fmtNum.format(m.apr) + "% APR estimado"],
+    ["Menor risco por liquidez", melhorPor("tvl"), m => "Liquidez " + fmtUSD.format(m.tvl)],
+    ["Maior volume 24h", melhorPor("volume"), m => fmtUSD.format(m.volume)],
+    ["Melhor saldo final", melhorPor("saldoBRL"), m => fmtBRL.format(m.saldoBRL)]
+  ].forEach(([titulo, item, detalhe]) => {
+    const card = document.createElement("div");
+    card.className = "compare-card";
+    const hud = document.createElement("span");
+    hud.className = "hud";
+    hud.textContent = titulo;
+    const nome = document.createElement("strong");
+    nome.textContent = item.m.nome;
+    const sub = document.createElement("div");
+    sub.className = "hint";
+    sub.textContent = detalhe(item.m);
+    card.append(hud, nome, sub);
+    resumo.appendChild(card);
+  });
+  box.appendChild(resumo);
+  if (linhas.length === 1) {
+    const aviso = document.createElement("div");
+    aviso.className = "empty";
+    aviso.style.marginBottom = "14px";
+    aviso.textContent = "Só 1 pool no comparador. Adicione outra para comparar lado a lado. A simulação dela continua valendo abaixo.";
+    box.appendChild(aviso);
+  }
+  const scroll = document.createElement("div");
+  scroll.className = "table-scroll";
+  scroll.style.border = "1px solid var(--line)";
+  const table = document.createElement("table");
+  table.style.minWidth = "1180px";
+  const colunas = [
+    ["Pool", m => m.nome, null],
+    ["Rede", m => m.rede, null],
+    ["DEX", m => m.dex, null],
+    ["Fonte", m => m.fonte, null],
+    ["Liquidez / TVL", m => fmtUSD.format(m.tvl), "tvl"],
+    ["Volume 24h", m => fmtUSD.format(m.volume), "volume"],
+    ["Volume / liquidez", m => fmtNum.format(m.relacao) + "x", "relacao"],
+    ["Taxa usada", m => m.taxa ? fmtNum.format(m.taxa) + "%" : "Não se aplica", null],
+    ["APR estimado", m => fmtNum.format(m.apr) + "%", "apr"],
+    ["APY efetivo", m => fmtNum.format(m.apy) + "%", "apy"],
+    ["Capital aportado", m => fmtBRL.format(m.aportado), null],
+    ["Juros no período", m => fmtBRL.format(m.juros), "juros"],
+    ["Saldo final USD", m => fmtUSD.format(m.saldoUSD), "saldoUSD"],
+    ["Saldo final R$", m => fmtBRL.format(m.saldoBRL), "saldoBRL"],
+    ["Retorno s/ aportado", m => fmtNum.format(m.retorno) + "%", "retorno"],
+    ["Perda impermanente", m => fmtNum.format(m.il) + "%", null],
+    ["Gas pago", m => fmtBRL.format(m.gas), null],
+    ["Risco", m => m.risco, null],
+    ["Ação", null, null]
+  ];
+  const thead = document.createElement("thead");
+  const trh = document.createElement("tr");
+  colunas.forEach(([titulo]) => {
+    const th = document.createElement("th");
+    th.textContent = titulo;
+    trh.appendChild(th);
+  });
+  thead.appendChild(trh);
+  const tbody = document.createElement("tbody");
+  const melhores = {};
+  colunas.forEach(([, , chave]) => {
+    if (chave) melhores[chave] = Math.max(...linhas.map(l => l.m[chave]));
+  });
+  linhas.forEach(({ res, m }) => {
+    const tr = document.createElement("tr");
+    colunas.forEach(([, formatar, chave]) => {
+      const td = document.createElement("td");
+      if (!formatar) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "textlink";
+        btn.textContent = "Remover";
+        btn.setAttribute("aria-label", "Remover " + m.nome + " do comparador");
+        btn.addEventListener("click", () => {
+          res.pool.comparar = false;
+          salvar();
+          renderPools();
+          simular(false);
+          setStatus("Pool removida do comparador.");
+        });
+        td.appendChild(btn);
+      } else {
+        td.textContent = formatar(m);
+        if (chave && linhas.length > 1 && m[chave] === melhores[chave] && melhores[chave] > 0) {
+          td.className = "best-cell";
+          const selo = document.createElement("span");
+          selo.className = "best";
+          selo.textContent = "Melhor";
+          td.appendChild(selo);
+        }
+      }
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.append(thead, tbody);
+  scroll.appendChild(table);
+  box.appendChild(scroll);
+  const chartWrap = document.createElement("div");
+  chartWrap.className = "chart-wrap";
+  const chartHead = document.createElement("div");
+  chartHead.className = "card-head";
+  const chartTitle = document.createElement("h3");
+  chartTitle.textContent = "Saldo das pools comparadas em R$";
+  const chartNum = document.createElement("span");
+  chartNum.className = "num";
+  chartNum.textContent = "Gráfico";
+  chartHead.append(chartTitle, chartNum);
+  const canvas = document.createElement("canvas");
+  canvas.id = "chartComparador";
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "Gráfico de linhas com saldo mensal das pools comparadas em reais");
+  const legend = document.createElement("div");
+  legend.className = "legend";
+  compareResults.forEach((res, i) => {
+    const item = document.createElement("span");
+    const sw = document.createElement("i");
+    sw.style.background = cores[i % cores.length];
+    item.append(sw, document.createTextNode(res.pool.nome));
+    legend.appendChild(item);
+  });
+  chartWrap.append(chartHead, canvas, legend);
+  box.appendChild(chartWrap);
+  if (cfg) requestAnimationFrame(() => desenharGrafico(canvas, cfg, compareResults));
+}
+function poolDoItem(item, comparar) {
+  const existente = pools.find(p => item.endereco && p.endereco === item.endereco && String(p.rede || "").toLowerCase() === String(item.rede || "").toLowerCase());
+  const pool = existente || { id: uid() };
+  Object.assign(pool, {
+    nome: (item.nome + " " + nomeRede(item) + " " + item.dex).trim().slice(0, 60),
+    modo: "volume",
+    apr: 0,
+    volume: item.volume || 0,
+    fee: taxaUsada(item),
+    tvl: item.liquidez || 0,
+    fonte: item.fonte,
+    endereco: item.endereco,
+    rede: item.rede,
+    dex: item.dex,
+    preco: item.preco,
+    consultadoEm: new Date().toISOString(),
+    url: item.url,
+    aprEstimado: Math.round(aprEstimado(item) * 100) / 100,
+    taxaAssumida: taxaUsada(item),
+    comparar: comparar ? true : !!pool.comparar
+  });
+  if (!existente) pools.push(pool);
+  selectedId = pool.id;
+  salvar();
+  renderPools();
+  return pool;
+}
+function simularItem(item) {
+  const pool = poolDoItem(item, false);
+  simular(true);
+  setStatus("Simulando " + pool.nome + " com os parâmetros atuais. Confira a taxa da pool na DEX.");
+}
+function adicionarComparador(item) {
+  const pool = poolDoItem(item, true);
+  simular(false);
+  const total = pools.filter(p => p.comparar).length;
+  setStatus(pool.nome + " no comparador. Total comparado: " + total + (total < 2 ? ". Adicione outra pool." : "."));
+  $("comparador").scrollIntoView({ behavior: "smooth" });
+}
 function cacheGet(chave) {
   try {
     const item = JSON.parse(localStorage.getItem(chave) || "null");
@@ -1266,6 +1586,29 @@ function taxaSugerida(item) {
   if (dex.includes("pancake")) return 0.25;
   return 0.3;
 }
+function taxaDoNome(item) {
+  const achado = String(item.nome || "").match(/(\d+(?:[.,]\d+)?)\s*%\s*$/);
+  return achado ? Number(achado[1].replace(",", ".")) : null;
+}
+function taxaUsada(item) {
+  const doNome = taxaDoNome(item);
+  if (doNome !== null && doNome > 0) return doNome;
+  if (buscaModo === "yield") {
+    const assumida = parseNum($("feeAssumida").value);
+    return assumida > 0 ? assumida : 0.3;
+  }
+  return taxaSugerida(item);
+}
+function aprEstimado(item) {
+  if (!(item.liquidez > 0)) return 0;
+  return item.volume * 365 * (taxaUsada(item) / 100) / item.liquidez * 100;
+}
+function riscoItem(item, apr) {
+  const relacao = item.liquidez > 0 ? item.volume / item.liquidez : 0;
+  if (item.liquidez < 100000 || relacao > 3 || apr > 300) return "Risco alto";
+  if (item.liquidez < 500000 || relacao > 1) return "Conferir";
+  return "";
+}
 function importar(item) {
   editId = null;
   pendingImport = {
@@ -1275,12 +1618,14 @@ function importar(item) {
     dex: item.dex,
     preco: item.preco,
     consultadoEm: new Date().toISOString(),
-    url: item.url
+    url: item.url,
+    aprEstimado: Math.round(aprEstimado(item) * 100) / 100,
+    taxaAssumida: taxaUsada(item)
   };
   $("nome").value = (item.nome + " " + nomeRede(item) + " " + item.dex).trim().slice(0, 60);
   setModo("volume");
   $("volume").value = item.volume ? String(Math.round(item.volume)) : "";
-  $("fee").value = String(taxaSugerida(item));
+  $("fee").value = String(taxaUsada(item));
   $("tvl").value = item.liquidez ? String(Math.round(item.liquidez)) : "";
   $("feeWarn").hidden = false;
   $("formTitle").textContent = "Pool importada";
@@ -1296,11 +1641,15 @@ function renderResultados(itens, fonteUsada) {
   if (!itens.length) {
     const div = document.createElement("div");
     div.className = "empty";
-    div.textContent = "Nenhuma pool com liquidez acima do filtro. Baixe a liquidez mínima ou tente outro termo.";
+    div.textContent = buscaModo === "yield"
+      ? "Nenhuma pool passou nos filtros. Baixe liquidez ou volume mínimos, ou suba o APR máximo com cuidado."
+      : "Nenhuma pool com liquidez acima do filtro. Baixe a liquidez mínima ou tente outro termo.";
     box.appendChild(div);
     return;
   }
   itens.forEach(item => {
+    const apr = aprEstimado(item);
+    const relacao = item.liquidez > 0 ? item.volume / item.liquidez : 0;
     const card = document.createElement("div");
     card.className = "result";
     const left = document.createElement("div");
@@ -1309,28 +1658,52 @@ function renderResultados(itens, fonteUsada) {
     const nome = document.createElement("span");
     nome.className = "result-name";
     nome.textContent = item.nome;
+    const badges = document.createElement("span");
+    const aprEl = document.createElement("span");
+    aprEl.className = "result-apr";
+    aprEl.textContent = fmtNum.format(apr) + "% APR est.";
     const badge = document.createElement("span");
     badge.className = "badge";
     badge.textContent = item.fonte;
-    top.append(nome, badge);
+    badges.append(aprEl, document.createTextNode("  "), badge);
+    const risco = riscoItem(item, apr);
+    if (risco) {
+      const riscoEl = document.createElement("span");
+      riscoEl.className = "badge risk";
+      riscoEl.textContent = risco;
+      badges.append(document.createTextNode("  "), riscoEl);
+    }
+    top.append(nome, badges);
     const meta = document.createElement("div");
     meta.className = "result-meta";
     meta.textContent = [
       nomeRede(item), item.dex,
       "Liquidez " + fmtUSD.format(item.liquidez),
       "Volume 24h " + fmtUSD.format(item.volume),
+      "Vol/Liq " + fmtNum.format(relacao) + "x",
+      "Taxa usada " + fmtNum.format(taxaUsada(item)) + "%",
       item.preco ? "Preço " + fmtUSD.format(item.preco) : ""
     ].filter(Boolean).join("   ");
     left.append(top, meta);
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn small";
-    btn.textContent = "Importar";
-    btn.addEventListener("click", () => importar(item));
-    card.append(left, btn);
+    const acoes = document.createElement("div");
+    acoes.className = "result-actions";
+    const btnSimular = document.createElement("button");
+    btnSimular.type = "button";
+    btnSimular.className = "btn small";
+    btnSimular.textContent = "Simular esta pool";
+    btnSimular.setAttribute("aria-label", "Simular pool " + item.nome);
+    btnSimular.addEventListener("click", () => simularItem(item));
+    const btnComparar = document.createElement("button");
+    btnComparar.type = "button";
+    btnComparar.className = "btn ghost small";
+    btnComparar.textContent = "Adicionar ao comparador";
+    btnComparar.setAttribute("aria-label", "Adicionar pool " + item.nome + " ao comparador");
+    btnComparar.addEventListener("click", () => adicionarComparador(item));
+    acoes.append(btnSimular, btnComparar);
+    card.append(left, acoes);
     box.appendChild(card);
   });
-  $("searchStatus").textContent = itens.length + " pools via " + fonteUsada + ", ordenadas por liquidez.";
+  $("searchStatus").textContent = itens.length + " pools via " + fonteUsada + (buscaModo === "yield" ? ", ordenadas pelo filtro escolhido." : ", ordenadas por liquidez.");
 }
 async function buscarPools() {
   const q = $("busca").value.trim();
@@ -1376,12 +1749,142 @@ async function buscarPools() {
   cacheSet(chave, itens);
   renderResultados(itens.filter(i => i.liquidez >= liqMin).slice(0, 12), itens.length ? itens[0].fonte : "busca");
 }
+async function buscarTopGecko(chaveRede, paginas) {
+  const redeGecko = redes[chaveRede].gecko[0];
+  const pedidos = [];
+  for (let pagina = 1; pagina <= paginas; pagina++) {
+    pedidos.push(fetchJson("https://api.geckoterminal.com/api/v2/networks/" + encodeURIComponent(redeGecko) + "/pools?page=" + pagina, {
+      headers: { "Accept": "application/json;version=20230302" }
+    }));
+  }
+  const respostas = await Promise.allSettled(pedidos);
+  const itens = [];
+  let erro = null;
+  respostas.forEach(r => {
+    if (r.status === "fulfilled") itens.push(...(r.value.data || []).map(normalizarGecko));
+    else erro = r.reason;
+  });
+  if (!itens.length && erro) throw erro;
+  return itens;
+}
+function aplicarFiltrosYield() {
+  const liqMin = Math.max(0, parseNum($("liqMin").value) || 0);
+  const volMin = Math.max(0, parseNum($("volMin").value) || 0);
+  const aprMin = Math.max(0, parseNum($("aprMin").value) || 0);
+  const aprMaxRaw = parseNum($("aprMax").value);
+  const aprMax = aprMaxRaw > 0 ? aprMaxRaw : Infinity;
+  const ordem = $("ordenacao").value;
+  const filtrados = yieldItems.filter(item => {
+    const apr = aprEstimado(item);
+    return item.liquidez >= liqMin && item.volume >= volMin && apr >= aprMin && apr <= aprMax;
+  });
+  const chave = item => ordem === "volume" ? item.volume
+    : ordem === "liquidez" ? item.liquidez
+    : ordem === "relacao" ? (item.liquidez > 0 ? item.volume / item.liquidez : 0)
+    : aprEstimado(item);
+  filtrados.sort((a, b) => chave(b) - chave(a));
+  renderResultados(filtrados.slice(0, 15), yieldFonte || "busca");
+}
+async function buscarMelhores() {
+  const filtroRede = $("rede").value;
+  const seq = ++searchSeq;
+  const chave = "melhores_pools_" + (filtroRede || "todas");
+  const cache = cacheGet(chave);
+  if (cache) {
+    yieldItems = cache;
+    yieldFonte = "GeckoTerminal e DexScreener, cache";
+    aplicarFiltrosYield();
+    return;
+  }
+  $("searchBtn").disabled = true;
+  $("searchStatus").textContent = "Buscando top pools no GeckoTerminal...";
+  const chaves = filtroRede ? [filtroRede] : ["ethereum", "base", "arbitrum", "solana", "polygon", "bsc"];
+  const paginas = filtroRede ? 3 : 2;
+  const pedidos = chaves.map(chaveRede => buscarTopGecko(chaveRede, paginas));
+  const termos = filtroRede ? ["USDC"] : ["USDC", "WETH", "SOL"];
+  termos.forEach(termo => pedidos.push(buscarDex(termo).then(itens => itens.filter(i => naRede(i, filtroRede)))));
+  const respostas = await Promise.allSettled(pedidos);
+  if (seq !== searchSeq) return;
+  $("searchBtn").disabled = false;
+  const mapa = new Map();
+  let erro = null;
+  respostas.forEach(r => {
+    if (r.status === "fulfilled") {
+      r.value.forEach(item => {
+        if (!(item.liquidez > 0) || !(item.volume > 0)) return;
+        const id = nomeRede(item).toLowerCase() + "_" + String(item.endereco || item.nome).toLowerCase();
+        const atual = mapa.get(id);
+        if (!atual || item.liquidez > atual.liquidez) mapa.set(id, item);
+      });
+    } else erro = r.reason;
+  });
+  yieldItems = Array.from(mapa.values());
+  if (!yieldItems.length) {
+    $("searchStatus").textContent = erro && erro.code === 429
+      ? "Limite de pedidos atingido nas fontes. Espere cerca de 1 minuto e tente de novo."
+      : "Não foi possível buscar top pools agora. Confira a conexão e tente de novo.";
+    renderResultados([], "busca");
+    return;
+  }
+  yieldFonte = "GeckoTerminal e DexScreener";
+  cacheSet(chave, yieldItems);
+  aplicarFiltrosYield();
+}
+function setBuscaModo(novo) {
+  buscaModo = novo;
+  $("buscaNome").setAttribute("aria-pressed", novo === "nome" ? "true" : "false");
+  $("buscaYield").setAttribute("aria-pressed", novo === "yield" ? "true" : "false");
+  $("buscaField").hidden = novo !== "nome";
+  $("yieldFilters").hidden = novo !== "yield";
+  $("searchBtn").textContent = novo === "yield" ? "Ver melhores" : "Buscar";
+  $("searchHint").textContent = novo === "yield"
+    ? "Top pools do GeckoTerminal nas redes principais, com complemento do DexScreener. Sem chave e sem cadastro."
+    : "Padrão todas as redes. Filtro de rede é opcional. Fonte principal DexScreener, reserva GeckoTerminal. Sem chave e sem cadastro.";
+  if (novo === "yield" && !(parseNum($("liqMin").value) >= 50000)) aplicarPreset("equilibrado", false);
+  $("searchResults").innerHTML = "";
+  $("searchStatus").textContent = novo === "yield" ? "Ajuste os filtros e toque em ver melhores." : "";
+}
+function aplicarPreset(nome, rerender) {
+  const presets = {
+    conservador: { liq: 1000000, vol: 100000, aprMin: 0, aprMax: 200 },
+    equilibrado: { liq: 500000, vol: 50000, aprMin: 0, aprMax: 300 },
+    agressivo: { liq: 50000, vol: 25000, aprMin: 0, aprMax: 2000 }
+  };
+  const preset = presets[nome];
+  $("liqMin").value = String(preset.liq);
+  $("volMin").value = String(preset.vol);
+  $("aprMin").value = String(preset.aprMin);
+  $("aprMax").value = String(preset.aprMax);
+  $("presetConservador").setAttribute("aria-pressed", nome === "conservador" ? "true" : "false");
+  $("presetEquilibrado").setAttribute("aria-pressed", nome === "equilibrado" ? "true" : "false");
+  $("presetAgressivo").setAttribute("aria-pressed", nome === "agressivo" ? "true" : "false");
+  if (rerender && yieldItems.length) aplicarFiltrosYield();
+}
+$("buscaNome").addEventListener("click", () => setBuscaModo("nome"));
+$("buscaYield").addEventListener("click", () => setBuscaModo("yield"));
+$("presetConservador").addEventListener("click", () => aplicarPreset("conservador", true));
+$("presetEquilibrado").addEventListener("click", () => aplicarPreset("equilibrado", true));
+$("presetAgressivo").addEventListener("click", () => aplicarPreset("agressivo", true));
+["liqMin", "volMin", "feeAssumida", "aprMin", "aprMax", "ordenacao"].forEach(id => {
+  $(id).addEventListener("change", () => {
+    if (buscaModo === "yield" && yieldItems.length) aplicarFiltrosYield();
+  });
+  $(id).addEventListener("input", () => {
+    if (buscaModo !== "yield" || !yieldItems.length) return;
+    clearTimeout(yieldTimer);
+    yieldTimer = setTimeout(aplicarFiltrosYield, 500);
+  });
+});
 $("searchForm").addEventListener("submit", ev => {
   ev.preventDefault();
-  buscarPools();
+  if (buscaModo === "yield") buscarMelhores();
+  else buscarPools();
 });
 $("rede").addEventListener("change", () => {
-  if ($("busca").value.trim().length >= 2) buscarPools();
+  if (buscaModo === "yield") {
+    yieldItems = [];
+    buscarMelhores();
+  } else if ($("busca").value.trim().length >= 2) buscarPools();
 });
 $("busca").addEventListener("input", () => {
   clearTimeout(searchTimer);
@@ -1406,6 +1909,7 @@ async function atualizarPool(pool, btn) {
     pool.tvl = item.liquidez;
     pool.volume = item.volume;
     pool.preco = item.preco;
+    pool.aprEstimado = item.liquidez > 0 ? Math.round(item.volume * 365 * (pool.fee / 100) / item.liquidez * 10000) / 100 : 0;
     pool.consultadoEm = new Date().toISOString();
     if (pool.modo !== "volume") pool.modo = "volume";
     salvar();
@@ -1473,6 +1977,48 @@ $("copySummary").addEventListener("click", async () => {
   }
 });
 
+
+$("clearCompare").addEventListener("click", () => {
+  pools.forEach(p => { p.comparar = false; });
+  salvar();
+  renderPools();
+  simular(false);
+  setStatus("Comparação limpa. As pools salvas continuam na lista.");
+});
+$("exportCompareCsv").addEventListener("click", () => {
+  if (!compareResults.length) return;
+  const rows = [["pool", "rede", "dex", "fonte", "liquidez_tvl_usd", "volume_24h_usd", "volume_sobre_liquidez", "taxa_usada_pct", "apr_estimado_pct", "apy_efetivo_pct", "capital_aportado_brl", "juros_brl", "saldo_final_usd", "saldo_final_brl", "retorno_sobre_aportado_pct", "perda_impermanente_pct", "gas_pago_brl", "risco"]];
+  compareResults.forEach(res => {
+    const m = metricasComparacao(res);
+    rows.push([m.nome, m.rede, m.dex, m.fonte, m.tvl.toFixed(2), m.volume.toFixed(2), m.relacao.toFixed(4), m.taxa.toFixed(4), m.apr.toFixed(2), m.apy.toFixed(2), m.aportado.toFixed(2), m.juros.toFixed(2), m.saldoUSD.toFixed(2), m.saldoBRL.toFixed(2), m.retorno.toFixed(2), m.il.toFixed(2), m.gas.toFixed(2), m.risco]);
+  });
+  const csv = rows.map(r => r.map(c => '"' + String(c).replace(/"/g, '""') + '"').join(";")).join("\n");
+  const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "comparacao-pools-liquidez.csv";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  setStatus("CSV da comparação exportado.");
+});
+$("copyCompareSummary").addEventListener("click", async () => {
+  if (!compareResults.length) return;
+  const linhas = compareResults.map(res => metricasComparacao(res));
+  const melhorApr = linhas.reduce((a, b) => b.apr > a.apr ? b : a, linhas[0]);
+  const melhorSaldo = linhas.reduce((a, b) => b.saldoBRL > a.saldoBRL ? b : a, linhas[0]);
+  const texto = [
+    "Comparação de pools com os mesmos parâmetros de simulação.",
+    "Melhor rendimento: " + melhorApr.nome + " com " + fmtNum.format(melhorApr.apr) + "% APR estimado.",
+    "Melhor saldo final: " + melhorSaldo.nome + " com " + fmtBRL.format(melhorSaldo.saldoBRL) + ".",
+    ...linhas.map((m, i) => (i + 1) + ". " + m.nome + " - " + m.rede + ", " + m.dex + ", liquidez " + fmtUSD.format(m.tvl) + ", volume 24h " + fmtUSD.format(m.volume) + ", APR " + fmtNum.format(m.apr) + "%, saldo " + fmtBRL.format(m.saldoBRL) + ", risco " + m.risco)
+  ].join("\n");
+  try {
+    await navigator.clipboard.writeText(texto);
+    setStatus("Resumo comparativo copiado.");
+  } catch (e) {
+    setStatus("Não foi possível copiar neste navegador.");
+  }
+});
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let particles = [];
 let particleTarget = 90;
